@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mv_2634/views/health_status_detail_screen.dart';
 import '../core/constant/assets_path.dart';
 import '../core/theme/theme.dart';
@@ -11,6 +12,9 @@ import '../widgets/common/app_action_button.dart';
 import '../widgets/common/app_top_bar.dart';
 import '../widgets/common/weakDayPicker.dart';
 import '../data/mockData.dart';
+import '../bloc/home/homeBloc.dart';
+import '../bloc/home/homeEvent.dart';
+import '../bloc/home/homeState.dart';
 
 part '../widgets/home/home_body_information.dart';
 part '../widgets/home/pet_header.dart';
@@ -32,48 +36,79 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    final selectedPet = mockAnimals[_selectedPetIndex];
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(backgroundColor: AppTheme.primaryColor),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: WeekDayPicker(
-                onDaySelected: (date) {
-                  debugPrint('Selected: $date');
-                },
-                isAcronym: false,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: SizedBox(child: Image.asset(AssetsPath.group18343)),
-            ),
-            _HomeBodyInformation(
-              screenWidth: screenWidth,
-              screenHeight: screenHeight,
-              selectedPetName: selectedPet.name,
-              selectedPet: selectedPet,
-              selectedPetIndex: _selectedPetIndex,
-              onPetSelected: (index) {
-                setState(() => _selectedPetIndex = index);
-              },
-              onAddPetPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => AddNewPetScreen(initialPet: selectedPet),
+      body: Column(
+        children: [
+          Container(height: screenHeight * 0.1, color: AppTheme.primaryColor),
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
                   ),
-                );
-              },
-              formatAnimalType: animalTypeLabel,
-              formatDobAndAge: _formatDobAndAge,
+                  child: WeekDayPicker(
+                    onDaySelected: (date) {
+                      debugPrint('Selected: $date');
+                    },
+                    isAcronym: false,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SizedBox(child: Image.asset(AssetsPath.group18343)),
+                ),
+                BlocListener<HomeBloc, HomeState>(
+                  listener: (context, state) {
+                    // Handle side effects here if needed
+                  },
+                  child: BlocBuilder<HomeBloc, HomeState>(
+                    buildWhen: (previous, current) => previous.animals != current.animals || previous.isLoading != current.isLoading,
+                    builder: (context, state) {
+                      // Trigger load animals if not loaded yet
+                      if (state.animals.isEmpty && !state.isLoading) {
+                        context.read<HomeBloc>().add(LoadAnimalsEvent());
+                      }
+
+                      if (state.isLoading) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+
+                      final animals = state.animals;
+
+                      return _HomeBodyInformation(
+                        screenWidth: screenWidth,
+                        screenHeight: screenHeight,
+                        animals: animals,
+                        selectedPetIndex: _selectedPetIndex,
+                        onPetSelected: (index) {
+                          setState(() => _selectedPetIndex = index);
+                        },
+                        onAddPetPressed: () {
+                          var selectedPet = animals.isNotEmpty
+                              ? animals[_selectedPetIndex % animals.length]
+                              : null;
+    
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  AddNewPetScreen(initialPet: selectedPet),
+                            ),
+                          );
+                        },
+                        formatAnimalType: animalTypeLabel,
+                        formatDobAndAge: _formatDobAndAge,
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

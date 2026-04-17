@@ -66,5 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>App cần quyền truy cập thư viện để chọn ảnh.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>App cần quyền truy cập camera để chụp ảnh.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>App cần quyền truy cập microphone để quay video kèm âm thanh.</string>
 </dict>
 </plist>

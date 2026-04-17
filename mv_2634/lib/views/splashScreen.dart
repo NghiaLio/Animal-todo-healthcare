@@ -37,7 +37,7 @@ class _SplashScreenState extends State<SplashScreen> {
           height: screenHeight,
           child: Column(
             children: [
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
               _buildHeader(screenWidth, screenHeight),
               _buildBodyBanner(screenWidth, screenHeight),
               const SizedBox(height: 30),

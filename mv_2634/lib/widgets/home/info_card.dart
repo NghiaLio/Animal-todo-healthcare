@@ -15,24 +15,29 @@ class _InfoCard extends StatelessWidget {
   final double screenWidth;
   final double screenHeight;
   final _InfoCardType type;
-  final Animal selectedPet;
+  final Animal? selectedPet;
   final String Function(AnimalType type) formatAnimalType;
   final String Function(DateTime dob) formatDobAndAge;
 
   bool get isProfile => type == _InfoCardType.profile;
 
   void _navigateToDetailScreen(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => isProfile
-            ? ProfileDetailScreen(
-                selectedPet: selectedPet,
-                formatAnimalType: formatAnimalType,
+    if (selectedPet != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => isProfile
+              ? ProfileDetailScreen(
+                  selectedPet: selectedPet!,
+                  formatAnimalType: formatAnimalType,
                 formatDobAndAge: formatDobAndAge,
               )
-            : HealthStatusDetailScreen(selectedPet: selectedPet),
+            : HealthStatusDetailScreen(selectedPet: selectedPet!),
       ),
-    );
+    );} else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No pet selected')),
+      );
+    }
   }
 
   @override
@@ -78,19 +83,34 @@ class _InfoCard extends StatelessWidget {
                   ),
                 ),
                 if (isProfile)
-                  _ProfileInfoList(
-                    screenWidth: screenWidth,
-                    screenHeight: screenHeight,
-                    selectedPet: selectedPet,
-                    formatAnimalType: formatAnimalType,
-                    formatDobAndAge: formatDobAndAge,
-                  )
+                  selectedPet != null
+                      ? _ProfileInfoList(
+                          screenWidth: screenWidth,
+                          screenHeight: screenHeight,
+                          selectedPet: selectedPet,
+                          formatAnimalType: formatAnimalType,
+                          formatDobAndAge: formatDobAndAge,
+                        )
+                      : const Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 20.0),
+                            child: Text('No pet selected'),
+                          ),
+                        )
+                  
                 else
-                  _HealthStatusList(
-                    screenWidth: screenWidth,
-                    screenHeight: screenHeight,
-                    selectedPetId: selectedPet.id,
-                  ),
+                  selectedPet != null
+                      ? _HealthStatusList(
+                          screenWidth: screenWidth,
+                          screenHeight: screenHeight,
+                          selectedPetId: selectedPet?.id ?? 0,
+                        )
+                      : const Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 20.0),
+                            child: Text('No pet selected'),
+                          ),
+                        ),
                 const SizedBox(height: 12),
                 Center(
                   child: AppActionButton(
@@ -139,7 +159,7 @@ class _ProfileInfoList extends StatelessWidget {
 
   final double screenWidth;
   final double screenHeight;
-  final Animal selectedPet;
+  final Animal? selectedPet;
   final String Function(AnimalType type) formatAnimalType;
   final String Function(DateTime dob) formatDobAndAge;
 
@@ -151,7 +171,7 @@ class _ProfileInfoList extends StatelessWidget {
         children: [
           _ProfileInfoRow(
             label: 'Name',
-            value: selectedPet.name,
+            value: selectedPet?.name ?? 'Unknown',
             icon: Icons.person,
             screenWidth: screenWidth,
             screenHeight: screenHeight,
@@ -159,7 +179,7 @@ class _ProfileInfoList extends StatelessWidget {
           SizedBox(height: screenHeight * 0.006),
           _ProfileInfoRow(
             label: 'Type',
-            value: formatAnimalType(selectedPet.type),
+            value: selectedPet != null ? formatAnimalType(selectedPet!.type) : 'Unknown',
             icon: Icons.pets,
             screenWidth: screenWidth,
             screenHeight: screenHeight,
@@ -167,7 +187,7 @@ class _ProfileInfoList extends StatelessWidget {
           SizedBox(height: screenHeight * 0.006),
           _ProfileInfoRow(
             label: 'Breed',
-            value: selectedPet.breed,
+            value: selectedPet?.breed ?? 'Unknown',
             icon: Icons.info_outline,
             screenWidth: screenWidth,
             screenHeight: screenHeight,
@@ -175,7 +195,7 @@ class _ProfileInfoList extends StatelessWidget {
           SizedBox(height: screenHeight * 0.006),
           _ProfileInfoRow(
             label: 'DOB',
-            value: formatDobAndAge(selectedPet.dateOfBirth),
+            value: selectedPet != null ? formatDobAndAge(selectedPet!.dateOfBirth) : 'Unknown',
             icon: null,
             screenWidth: screenWidth,
             screenHeight: screenHeight,

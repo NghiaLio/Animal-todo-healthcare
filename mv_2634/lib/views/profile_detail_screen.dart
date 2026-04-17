@@ -33,6 +33,7 @@ class ProfileDetailScreen extends StatelessWidget {
             title: "${selectedPet.name}'s Profile",
             action: null,
             onBackPressed: () => Navigator.of(context).pop(),
+            leadingSlotFactor: 0.09,
           ),
           Expanded(
             child: SingleChildScrollView(

@@ -4,8 +4,7 @@ class _HomeBodyInformation extends StatelessWidget {
   const _HomeBodyInformation({
     required this.screenWidth,
     required this.screenHeight,
-    required this.selectedPetName,
-    required this.selectedPet,
+    required this.animals,
     required this.selectedPetIndex,
     required this.onPetSelected,
     required this.onAddPetPressed,
@@ -15,8 +14,7 @@ class _HomeBodyInformation extends StatelessWidget {
 
   final double screenWidth;
   final double screenHeight;
-  final String selectedPetName;
-  final Animal selectedPet;
+  final List<Animal> animals;
   final int selectedPetIndex;
   final ValueChanged<int> onPetSelected;
   final VoidCallback onAddPetPressed;
@@ -25,8 +23,14 @@ class _HomeBodyInformation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    
+
+    final selectedPet = animals.isNotEmpty
+        ? animals[selectedPetIndex % animals.length]
+        : null;
+
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Container(
         decoration: BoxDecoration(
           color: AppTheme.secondBackgroundColor,
@@ -38,16 +42,22 @@ class _HomeBodyInformation extends StatelessWidget {
             _PetHeader(
               screenWidth: screenWidth,
               screenHeight: screenHeight,
-              name: selectedPetName,
+              name: selectedPet?.name ?? 'No Pets',
               onAddPetPressed: onAddPetPressed,
             ),
             SizedBox(height: screenHeight * 0.02),
-            _PetAvatarList(
-              screenWidth: screenWidth,
-              screenHeight: screenHeight,
-              selectedPetIndex: selectedPetIndex,
-              onPetSelected: onPetSelected,
-            ),
+            animals.isNotEmpty
+                ? _PetAvatarList(
+                    screenWidth: screenWidth,
+                    screenHeight: screenHeight,
+                    selectedPetIndex: selectedPetIndex,
+                    onPetSelected: onPetSelected,
+                  )
+                : const Center(child: Text('No pets available')),
+            animals.isEmpty
+                ? SizedBox(height: screenHeight * 0.02)
+                : const SizedBox.shrink(),
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8.0),
               child: Row(

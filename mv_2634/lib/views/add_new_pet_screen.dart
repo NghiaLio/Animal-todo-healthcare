@@ -1,14 +1,25 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:mv_2634/core/theme/theme.dart';
-import 'package:mv_2634/core/utils/animal_type_utils.dart';
-import 'package:mv_2634/models/animalsModels.dart';
-import 'package:mv_2634/widgets/common/app_action_button.dart';
-import 'package:mv_2634/widgets/common/custom_back_button.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mv_2634/core/constant/add_new_pet_constants.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 
+import '../bloc/home/homeBloc.dart';
+import '../bloc/home/homeEvent.dart';
+import '../bloc/home/homeState.dart';
 import '../core/constant/assets_path.dart';
+import '../core/theme/theme.dart';
+import '../core/utils/animal_type_utils.dart';
+import '../models/animalsModels.dart';
+import '../widgets/common/app_action_button.dart';
+import '../widgets/common/custom_back_button.dart';
+import '../widgets/common/custom_snackbar.dart';
 
 part '../widgets/add_new_pets/add_new_pet_app_bar.dart';
 part '../widgets/add_new_pets/add_new_pet_header.dart';
@@ -26,6 +37,8 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
   static const _kVerticalFieldSpacingFactor = 0.01;
   static const _kLabelSpacingFactor = 0.012;
 
+  final _formKey = GlobalKey<FormState>();
+
   late final TextEditingController _nameController;
   late final TextEditingController _breedController;
   late final TextEditingController _weightController;
@@ -33,31 +46,36 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
   late final TextEditingController _dateOfBirthController;
   late String _selectedSex;
   late String _selectedAnimalType;
+  String? _selectedImagePath;
 
-  static const List<String> _sexOptions = ['Female', 'Male'];
+  static const List<String> _sexOptions = sexOptions;
+  static const List<String> _breedOptions = breedOptions;
   final List<String> _animalTypeOptions = animalTypeLabels;
-  static const List<String> _breedOptions = [
-    'British',
-    'Persian',
-    'Golden Retriever',
-    'Syrian',
-  ];
 
   @override
   void initState() {
     super.initState();
     final pet = widget.initialPet;
-    _nameController = TextEditingController(text: pet?.name ?? 'Kaisa');
-    _breedController = TextEditingController(text: pet?.breed ?? 'British');
-    _weightController = TextEditingController(
-      text: pet != null ? '${pet.weight} Kg' : '5 Kg',
+    _selectedImagePath = pet?.imageUrl;
+    _nameController = TextEditingController(
+      text: pet?.name,
     );
-    _allergyController = TextEditingController(text: pet?.allergies ?? 'Soup');
+    _breedController = TextEditingController(
+      text: pet?.breed,
+    );
+    _weightController = TextEditingController(
+      text: pet != null ? '${pet.weight} Kg' : null,
+    );
+    _allergyController = TextEditingController(
+      text: pet?.allergies,
+    );
     _dateOfBirthController = TextEditingController(
-      text: pet != null ? _formatDate(pet.dateOfBirth) : '15/07/17',
+      text: pet != null ? _formatDate(pet.dateOfBirth) : null,
     );
     _selectedSex = pet?.sex ?? 'Female';
-    _selectedAnimalType = pet != null ? animalTypeLabel(pet.type) : 'Cat';
+    _selectedAnimalType = pet != null
+        ? animalTypeLabel(pet.type)
+        : 'Cat';
   }
 
   @override
@@ -74,102 +92,134 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      body: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: () => FocusScope.of(context).unfocus(),
-        child: SafeArea(
-          child: Column(
-            children: [
-              const _CustomAppBar(),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24.0,
-                    vertical: 8.0,
-                  ),
-                  child: Stack(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: AppTheme.secondBackgroundColor,
-                          borderRadius: BorderRadius.circular(26),
-                        ),
-                        padding: EdgeInsets.all(screenWidth * 0.02),
-                        child: Container(
-                          margin: EdgeInsets.only(bottom: screenHeight * 0.007),
+    return BlocListener<HomeBloc, HomeState>(
+      listener: (context, state) {
+        if (state.successMessage != null) {
+          CustomSnackbar.show(
+            context: context,
+            message: state.successMessage!,
+            isSuccess: true,
+          );
+          Navigator.of(context).pop();
+        }
+        if (state.errorMessage != null) {
+          CustomSnackbar.show(
+            context: context,
+            message: state.errorMessage!,
+            isSuccess: false,
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppTheme.backgroundColor,
+        body: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: SafeArea(
+            child: Column(
+              children: [
+                const _CustomAppBar(),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24.0,
+                      vertical: 8.0,
+                    ),
+                    child: Stack(
+                      children: [
+                        Container(
                           decoration: BoxDecoration(
-                            color: AppTheme.backgroundColor,
-                            borderRadius: BorderRadius.circular(22),
+                            color: AppTheme.secondBackgroundColor,
+                            borderRadius: BorderRadius.circular(26),
                           ),
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              top: screenHeight * 0.1 + 5,
-                              left: screenWidth * 0.05,
-                              right: screenWidth * 0.05,
+                          padding: EdgeInsets.all(screenWidth * 0.02),
+                          child: Container(
+                            margin: EdgeInsets.only(
+                              bottom: screenHeight * 0.007,
                             ),
-                            child: Column(
-                              children: [
-                                _buildSectionTitle(
-                                  'General information',
-                                  screenWidth,
-                                ),
-                                _buildGeneralInformationForm(
-                                  screenWidth,
-                                  screenHeight,
-                                ),
-                                SizedBox(
-                                  height:
-                                      screenHeight *
-                                      _kVerticalFieldSpacingFactor,
-                                ),
-                                _buildSectionTitle(
-                                  'Health Conditions',
-                                  screenWidth,
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20.0,
-                                  ),
-                                  child: _buildLabeledInput(
-                                    label: 'Allergies',
-                                    child: TextFormField(
-                                      controller: _allergyController,
-                                      decoration: _inputDecoration(),
-                                      style: _inputTextStyle(context),
+                            decoration: BoxDecoration(
+                              color: AppTheme.backgroundColor,
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                top: screenHeight * 0.1 + 5,
+                                left: screenWidth * 0.05,
+                                right: screenWidth * 0.05,
+                              ),
+                              child: SingleChildScrollView(
+                                physics: const BouncingScrollPhysics(),
+                                child: Column(
+                                  children: [
+                                    _buildSectionTitle(
+                                      'General information',
+                                      screenWidth,
                                     ),
-                                    screenWidth: screenWidth,
-                                    screenHeight: screenHeight,
-                                  ),
+                                    _buildGeneralInformationForm(
+                                      screenWidth,
+                                      screenHeight,
+                                    ),
+                                    SizedBox(
+                                      height:
+                                          screenHeight *
+                                          _kVerticalFieldSpacingFactor,
+                                    ),
+                                    _buildSectionTitle(
+                                      'Health Conditions',
+                                      screenWidth,
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 20.0,
+                                      ),
+                                      child: _buildLabeledInput(
+                                        label: 'Allergies',
+                                        child: TextFormField(
+                                          controller: _allergyController,
+                                          decoration: _inputDecoration(
+                                            hintText: 'Enter allergies',
+                                          ),
+                                          style: _inputTextStyle(context),
+                                        ),
+                                        screenWidth: screenWidth,
+                                        screenHeight: screenHeight,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const _CustomHeader(),
-                    ],
+                        _CustomHeader(
+                          imagePath: _selectedImagePath,
+                          onCameraTap: _pickImage,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: screenHeight * 0.015),
-              Center(
-                child: AppActionButton(
-                  label: 'Save',
-                  icon: null,
-                  width: screenWidth * 0.34,
-                  padding: EdgeInsets.symmetric(vertical: screenHeight * 0.005),
-                  borderRadius: 50,
-                  onTap: () => Navigator.of(context).pop(),
-                  textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AppTheme.textWhiteColor,
-                    fontWeight: FontWeight.w800,
+                // SizedBox(height: screenHeight * 0.01),
+                Center(
+                  child: AppActionButton(
+                    label: 'Save',
+                    icon: null,
+                    width: screenWidth * 0.34,
+                    padding: EdgeInsets.symmetric(
+                      vertical: screenHeight * 0.005,
+                    ),
+                    borderRadius: 50,
+                    onTap: _saveAnimal,
+                    textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: AppTheme.textWhiteColor,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: screenHeight * 0.015),
-            ],
+                // SizedBox(height: screenHeight * 0.015),
+              ],
+            ),
           ),
         ),
       ),
@@ -209,8 +259,14 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
             label: "Pet's Name",
             child: TextFormField(
               controller: _nameController,
-              decoration: _inputDecoration(),
+              decoration: _inputDecoration(hintText: 'Enter pet name'),
               style: _inputTextStyle(context),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Pet name is required';
+                }
+                return null;
+              },
             ),
             screenWidth: screenWidth,
             screenHeight: screenHeight,
@@ -275,12 +331,19 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
               onTap: _showDateOfBirthPicker,
               style: _inputTextStyle(context),
               decoration: _inputDecoration(
+                hintText: 'Select date of birth',
                 suffixIcon: IconButton(
                   onPressed: _showDateOfBirthPicker,
                   icon: const Icon(Icons.calendar_today_rounded),
                   splashRadius: 18,
                 ),
               ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Date of birth is required';
+                }
+                return null;
+              },
             ),
             screenWidth: screenWidth,
             screenHeight: screenHeight,
@@ -291,7 +354,20 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
             child: TextFormField(
               style: _inputTextStyle(context),
               controller: _weightController,
-              decoration: _inputDecoration(suffixText: 'Kg'),
+              decoration: _inputDecoration(
+                suffixText: 'Kg',
+                hintText: 'Enter weight',
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Weight is required';
+                }
+                final weight = double.tryParse(value.replaceAll(RegExp(r'[^0-9\.]'), ''));
+                if (weight == null || weight <= 0) {
+                  return 'Enter a valid weight';
+                }
+                return null;
+              },
             ),
             screenWidth: screenWidth,
             screenHeight: screenHeight,
@@ -491,8 +567,13 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
     }
   }
 
-  InputDecoration _inputDecoration({String? suffixText, Widget? suffixIcon}) {
+  InputDecoration _inputDecoration({
+    String? suffixText,
+    Widget? suffixIcon,
+    String? hintText,
+  }) {
     return InputDecoration(
+      hintText: hintText,
       suffixText: suffixText,
       suffixIcon: suffixIcon,
       filled: true,
@@ -512,6 +593,69 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
         borderSide: BorderSide(color: AppTheme.primaryColor, width: 1.2),
       ),
     );
+  }
+
+  Future<void> _pickImage() async {
+    final imagePicker = ImagePicker();
+    final pickedFile = await imagePicker.pickImage(
+      source: ImageSource.camera,
+      imageQuality: 80,
+    );
+    if (pickedFile == null) {
+      return;
+    }
+
+    final imagePath = await _saveImageToAppData(pickedFile);
+    if (!mounted) return;
+
+    setState(() {
+      _selectedImagePath = imagePath;
+    });
+  }
+
+  Future<String> _saveImageToAppData(XFile pickedFile) async {
+    final appDir = await getApplicationDocumentsDirectory();
+    final imagesDir = Directory(path.join(appDir.path, 'pet_images'));
+    if (!await imagesDir.exists()) {
+      await imagesDir.create(recursive: true);
+    }
+
+    final savedImagePath = path.join(
+      imagesDir.path,
+      'pet_${DateTime.now().millisecondsSinceEpoch}${path.extension(pickedFile.path)}',
+    );
+
+    final savedFile = await File(pickedFile.path).copy(savedImagePath);
+    return savedFile.path;
+  }
+
+  Future<void> _saveAnimal() async {
+    if (_formKey.currentState?.validate() == false) {
+      return;
+    }
+
+    final animal = Animal(
+      id: widget.initialPet?.id ?? 0,
+      name: _nameController.text.trim(),
+      sex: _selectedSex,
+      imageUrl: _selectedImagePath ?? widget.initialPet?.imageUrl ?? '',
+      type: animalTypeFromLabel(_selectedAnimalType),
+      breed: _breedController.text.trim(),
+      dateOfBirth:
+          _parseInputDate(_dateOfBirthController.text) ?? DateTime.now(),
+      weight:
+          double.tryParse(
+            _weightController.text.replaceAll(RegExp(r'[^0-9\.]'), ''),
+          ) ??
+          0,
+      allergies: _allergyController.text.trim(),
+    );
+
+    if (widget.initialPet != null && widget.initialPet!.id != 0) {
+      context.read<HomeBloc>().add(UpdateAnimalEvent(animal: animal));
+    } else {
+      context.read<HomeBloc>().add(AddAnimalEvent(animal: animal));
+    }
   }
 
   String _formatDate(DateTime dateTime) {

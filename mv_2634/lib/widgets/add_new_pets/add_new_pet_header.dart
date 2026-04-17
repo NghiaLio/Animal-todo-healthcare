@@ -1,7 +1,14 @@
 part of '../../views/add_new_pet_screen.dart';
 
 class _CustomHeader extends StatelessWidget {
-  const _CustomHeader({super.key});
+  const _CustomHeader({
+    super.key,
+    required this.imagePath,
+    required this.onCameraTap,
+  });
+
+  final String? imagePath;
+  final Future<void> Function() onCameraTap;
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +37,11 @@ class _CustomHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
-                    image: const DecorationImage(
-                      image: AssetImage(AssetsPath.poster1),
+                    image: DecorationImage(
+                      image: imagePath != null && File(imagePath!).existsSync()
+                          ? FileImage(File(imagePath!))
+                          : const AssetImage(AssetsPath.poster1)
+                                as ImageProvider,
                       fit: BoxFit.cover,
                     ),
                     border: Border.all(color: Colors.white, width: 6),
@@ -48,7 +58,7 @@ class _CustomHeader extends StatelessWidget {
                   bottom: 0,
                   right: 0,
                   child: GestureDetector(
-                    onTap: () {},
+                    onTap: onCameraTap,
                     child: Container(
                       width: screenWidth * 0.08,
                       height: screenWidth * 0.08,

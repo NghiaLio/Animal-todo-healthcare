@@ -34,6 +34,7 @@ class HealthStatusDetailScreen extends StatelessWidget {
           AppTopBar(
             title: "${selectedPet.name}'s Health Status",
             onBackPressed: () => Navigator.of(context).pop(),
+            leadingSlotFactor: 0.09,
           ),
           Expanded(
             child: SizedBox(
