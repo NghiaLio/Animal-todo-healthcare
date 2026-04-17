@@ -1,0 +1,152 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:flutter/material.dart';
+import 'package:mv_2634/core/theme/theme.dart';
+import 'package:mv_2634/views/movieScreen.dart';
+import 'homeScreen.dart';
+import 'todoScreen.dart';
+import 'chatBotScreen.dart';
+import 'notificationsScreen.dart';
+
+class MainApp extends StatefulWidget {
+  const MainApp({super.key});
+
+  @override
+  State<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
+  int _currentIndex = 0;
+  late PageController _pageController;
+  late List<AnimationController> _animationControllers;
+
+  static const List<IconData> _icons = [
+    Icons.home_rounded,
+    Icons.checklist_rounded,
+    Icons.movie_rounded,
+    Icons.chat_bubble,
+    Icons.notifications,
+  ];
+
+  static const List<String> _labels = [
+    'Home',
+    'Todo',
+    'Movies',
+    'ChatBot',
+    'Notifications',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: _currentIndex);
+
+    // Tạo animation controller cho mỗi icon
+    _animationControllers = List.generate(
+      _icons.length,
+      (index) => AnimationController(
+        duration: const Duration(milliseconds: 400),
+        vsync: this,
+      ),
+    );
+
+    // Khởi động animation cho item đầu tiên
+    _animationControllers[0].forward();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    for (var controller in _animationControllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _onNavItemTapped(int index) {
+    if (index != _currentIndex) {
+      // Dừng animation item cũ
+      _animationControllers[_currentIndex].reverse();
+
+      // Bắt đầu animation item mới
+      _animationControllers[index].forward();
+
+      setState(() => _currentIndex = index);
+
+      // Chuyển trang với animation
+      _pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOutCubic,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: PageView(
+        controller: _pageController,
+        physics: const NeverScrollableScrollPhysics(),
+        children: const [
+          HomeScreen(),
+          TodoScreen(),
+          MovieScreen(),
+          ChatBotScreen(),
+          NotificationsScreen(),
+        ],
+      ),
+      bottomNavigationBar: _buildBottomNavBar(),
+    );
+  }
+
+  Widget _buildBottomNavBar() {
+    return Container(
+      decoration: BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: _onNavItemTapped,
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: AppTheme.backgroundButtonColor,
+        elevation: 0,
+        items: List.generate(
+          _icons.length,
+          (index) => BottomNavigationBarItem(
+            icon: _buildAnimatedIcon(index),
+            label: _labels[index],
+          ),
+        ),
+        selectedItemColor: AppTheme.textWhiteColor,
+        unselectedItemColor: AppTheme.textWhiteColor.withOpacity(0.29),
+        selectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnimatedIcon(int index) {
+    return ScaleTransition(
+      scale: Tween<double>(begin: 1.0, end: 1.2).animate(
+        CurvedAnimation(
+          parent: _animationControllers[index],
+          curve: Curves.elasticOut,
+        ),
+      ),
+      child: Icon(_icons[index], size: 28),
+    );
+  }
+}

@@ -1,0 +1,76 @@
+part of '../../views/add_new_pet_screen.dart';
+
+class _CustomHeader extends StatelessWidget {
+  const _CustomHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        Container(
+          height: screenHeight * 0.08,
+          decoration: BoxDecoration(
+            color: AppTheme.backgroundButtonColor,
+            borderRadius: const BorderRadius.all(Radius.circular(26)),
+          ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(AssetsPath.whiskers1, width: screenWidth * 0.18),
+            Stack(
+              children: [
+                Container(
+                  width: screenWidth * 0.26,
+                  height: screenWidth * 0.26,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    image: const DecorationImage(
+                      image: AssetImage(AssetsPath.poster1),
+                      fit: BoxFit.cover,
+                    ),
+                    border: Border.all(color: Colors.white, width: 6),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.boxshadowColor,
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: GestureDetector(
+                    onTap: () {},
+                    child: Container(
+                      width: screenWidth * 0.08,
+                      height: screenWidth * 0.08,
+                      decoration: BoxDecoration(
+                        color: AppTheme.backgroundButtonColor,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3),
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt_rounded,
+                        color: AppTheme.textWhiteColor,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Image.asset(AssetsPath.whiskers2, width: screenWidth * 0.18),
+          ],
+        ),
+      ],
+    );
+  }
+}
