@@ -31,6 +31,25 @@ class TodoTaskRepositoryImpl implements TodoTaskRepository {
   }
 
   @override
+  Future<List<AnimalsTodoTask>> fetchTodoTasksByDay(
+    int animalId,
+    DateTime day,
+  ) async {
+    final db = await databaseHelper.database;
+    final start = DateTime(day.year, day.month, day.day);
+    final end = start.add(const Duration(days: 1));
+    final maps = await db.query(
+      tableAnimalTodoTasks,
+      where:
+          '$columnAnimalForeignKey = ? AND $columnDueDate >= ? AND $columnDueDate < ?',
+      whereArgs: [animalId, start.toIso8601String(), end.toIso8601String()],
+      orderBy: '$columnTaskId DESC',
+    );
+
+    return maps.map(_todoTaskFromMap).toList();
+  }
+
+  @override
   Future<int> updateTodoTask(int taskId, AnimalsTodoTask task) async {
     final db = await databaseHelper.database;
     return await db.update(
@@ -67,6 +86,7 @@ class TodoTaskRepositoryImpl implements TodoTaskRepository {
 
   Map<String, Object?> _todoTaskToMap(int animalId, AnimalsTodoTask task) {
     return {
+      columnTaskId: task.taskId,
       columnAnimalForeignKey: animalId,
       columnTitle: task.title,
       columnDueDate: task.dueDate.toIso8601String(),
@@ -76,6 +96,7 @@ class TodoTaskRepositoryImpl implements TodoTaskRepository {
 
   AnimalsTodoTask _todoTaskFromMap(Map<String, Object?> map) {
     return AnimalsTodoTask(
+      taskId: map[columnTaskId] as int?,
       title: map[columnTitle] as String,
       dueDate: DateTime.parse(map[columnDueDate] as String),
       isCompleted: (map[columnIsCompleted] as int) == 1,

@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:mv_2634/core/database/createTable.dart';
 import 'package:mv_2634/models/animalsModels.dart';
+import '../../../models/animalsTodoTask.dart';
 import 'animal_repository.dart';
 
 class AnimalRepositoryImpl implements AnimalRepository {
@@ -19,10 +20,19 @@ class AnimalRepositoryImpl implements AnimalRepository {
   }
 
   @override
-  Future<List<Animal>> fetchAnimals() async {
+  Future<List<Animal>> fetchAnimals({DateTime? selectedDay}) async {
     final db = await databaseHelper.database;
-    final maps = await db.query(tableAnimals);
-    return maps.map((map) => _animalFromMap(map)).toList();
+    final normalizedDay = _normalizeDay(selectedDay ?? DateTime.now());
+    final nextDay = normalizedDay.add(const Duration(days: 1));
+
+    final maps = await db.query(
+      tableAnimals,
+      where: '$columnCreatedAt >= ? AND $columnCreatedAt < ?',
+      whereArgs: [normalizedDay.toIso8601String(), nextDay.toIso8601String()],
+      orderBy: '$columnCreatedAt DESC',
+    );
+
+    return Future.wait(maps.map(_animalFromMap));
   }
 
   @override
@@ -79,10 +89,21 @@ class AnimalRepositoryImpl implements AnimalRepository {
       columnDateOfBirth: animal.dateOfBirth.toIso8601String(),
       columnWeight: animal.weight,
       columnAllergies: animal.allergies,
+      columnCreatedAt: animal.createdAt.toIso8601String(),
     };
   }
 
-  Animal _animalFromMap(Map<String, Object?> map) {
+  Future<Animal> _animalFromMap(Map<String, Object?> map) async {
+    final db = await databaseHelper.database;
+    final animalId = map[columnAnimalId] as int;
+    final todoMaps = await db.query(
+      tableAnimalTodoTasks,
+      where: '$columnAnimalForeignKey = ?',
+      whereArgs: [animalId],
+      orderBy: '$columnTaskId DESC',
+      limit: 3,
+    );
+
     return Animal(
       id: map[columnAnimalId] as int,
       name: map[columnName] as String,
@@ -93,7 +114,38 @@ class AnimalRepositoryImpl implements AnimalRepository {
       dateOfBirth: DateTime.parse(map[columnDateOfBirth] as String),
       weight: map[columnWeight] as double,
       allergies: map[columnAllergies] as String,
+      todoTasks: todoMaps
+          .map(
+            (todoMap) => AnimalsTodoTask(
+              taskId: todoMap[columnTaskId] as int?,
+              title: todoMap[columnTitle] as String,
+              dueDate: DateTime.parse(todoMap[columnDueDate] as String),
+              isCompleted: (todoMap[columnIsCompleted] as int) == 1,
+            ),
+          )
+          .toList(),
+      createdAt: _parseDateTime(map[columnCreatedAt] as String?),
     );
+  }
+
+  DateTime _normalizeDay(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
+  }
+
+  DateTime _parseDateTime(String? rawValue) {
+    if (rawValue == null || rawValue.isEmpty) {
+      return DateTime.now();
+    }
+
+    final parsed = DateTime.tryParse(rawValue);
+    if (parsed != null) {
+      return parsed;
+    }
+
+    final sqliteFormatParsed = DateTime.tryParse(
+      rawValue.replaceFirst(' ', 'T'),
+    );
+    return sqliteFormatParsed ?? DateTime.now();
   }
 
   AnimalType _animalTypeFromString(String value) {

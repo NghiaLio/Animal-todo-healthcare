@@ -8,15 +8,19 @@ abstract class HomeEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadAnimalsEvent extends HomeEvent {}
+class LoadAnimalsEvent extends HomeEvent {
+  final DateTime selectedDay;
+
+  const LoadAnimalsEvent({required this.selectedDay});
+
+  @override
+  List<Object?> get props => [selectedDay];
+}
 
 class UpdateAnimalEvent extends HomeEvent {
   final Animal animal;
 
-
-  const UpdateAnimalEvent({
-    required this.animal,
-  });
+  const UpdateAnimalEvent({required this.animal});
 
   @override
   List<Object?> get props => [animal];
@@ -25,9 +29,7 @@ class UpdateAnimalEvent extends HomeEvent {
 class AddAnimalEvent extends HomeEvent {
   final Animal animal;
 
-  const AddAnimalEvent({
-    required this.animal,
-  });
+  const AddAnimalEvent({required this.animal});
 
   @override
   List<Object?> get props => [animal];

@@ -11,6 +11,7 @@ const String columnBreed = 'breed';
 const String columnDateOfBirth = 'dateOfBirth';
 const String columnWeight = 'weight';
 const String columnAllergies = 'allergies';
+const String columnCreatedAt = 'createdAt';
 
 const String tableAnimalTodoTasks = 'animal_todo_tasks';
 const String columnTaskId = 'id';
@@ -24,7 +25,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
 
   static const _databaseName = 'pet_manager.db';
-  static const _databaseVersion = 1;
+  static const _databaseVersion = 2;
 
   Database? _database;
 
@@ -43,6 +44,7 @@ class DatabaseHelper {
       version: _databaseVersion,
       onConfigure: _onConfigure,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
   }
 
@@ -61,7 +63,8 @@ class DatabaseHelper {
         $columnBreed TEXT NOT NULL,
         $columnDateOfBirth TEXT NOT NULL,
         $columnWeight REAL NOT NULL,
-        $columnAllergies TEXT NOT NULL
+        $columnAllergies TEXT NOT NULL,
+        $columnCreatedAt TEXT NOT NULL
       )
     ''');
 
@@ -75,5 +78,15 @@ class DatabaseHelper {
         FOREIGN KEY($columnAnimalForeignKey) REFERENCES $tableAnimals($columnAnimalId) ON DELETE CASCADE
       )
     ''');
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE $tableAnimals ADD COLUMN $columnCreatedAt TEXT',
+      );
+      final nowIso = DateTime.now().toIso8601String();
+      await db.update(tableAnimals, {columnCreatedAt: nowIso});
+    }
   }
 }

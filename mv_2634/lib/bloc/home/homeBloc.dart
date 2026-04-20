@@ -16,7 +16,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final TodoTaskRepository todoTaskRepository = TodoTaskRepositoryImpl(
     databaseHelper: DatabaseHelper.instance,
   );
-  HomeBloc() : super(HomeState(animals: [])) {
+  HomeBloc()
+    : super(HomeState(animals: const [], selectedDay: DateTime.now())) {
     on<LoadAnimalsEvent>(_onLoadAnimals);
     on<AddAnimalEvent>(_onAddAnimal);
     on<UpdateAnimalEvent>(_onUpdateAnimal);
@@ -27,9 +28,23 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
   ) async {
     try {
-      emit(state.copyWith(isLoading: true, errorMessage: null));
-      final animals = await animalRepository.fetchAnimals();
-      emit(state.copyWith(animals: animals, isLoading: false));
+      emit(
+        state.copyWith(
+          isLoading: true,
+          errorMessage: null,
+          selectedDay: event.selectedDay,
+        ),
+      );
+      final animals = await animalRepository.fetchAnimals(
+        selectedDay: event.selectedDay,
+      );
+      emit(
+        state.copyWith(
+          animals: animals,
+          selectedDay: event.selectedDay,
+          isLoading: false,
+        ),
+      );
     } catch (e) {
       emit(
         state.copyWith(
@@ -47,7 +62,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     try {
       emit(state.copyWith(isLoading: true, errorMessage: null));
       await animalRepository.insertAnimal(event.animal);
-      final animals = await animalRepository.fetchAnimals();
+      final animals = await animalRepository.fetchAnimals(
+        selectedDay: state.selectedDay,
+      );
       emit(
         state.copyWith(
           animals: animals,
@@ -72,7 +89,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     try {
       emit(state.copyWith(isLoading: true, errorMessage: null));
       await animalRepository.updateAnimal(event.animal);
-      final animals = await animalRepository.fetchAnimals();
+      final animals = await animalRepository.fetchAnimals(
+        selectedDay: state.selectedDay,
+      );
       emit(
         state.copyWith(
           animals: animals,

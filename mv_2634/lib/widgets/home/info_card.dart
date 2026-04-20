@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 part of '../../views/homeScreen.dart';
 
 enum _InfoCardType { profile, healthStatus }
@@ -10,6 +12,7 @@ class _InfoCard extends StatelessWidget {
     required this.selectedPet,
     required this.formatAnimalType,
     required this.formatDobAndAge,
+    required this.selectedDay,
   });
 
   final double screenWidth;
@@ -18,26 +21,110 @@ class _InfoCard extends StatelessWidget {
   final Animal? selectedPet;
   final String Function(AnimalType type) formatAnimalType;
   final String Function(DateTime dob) formatDobAndAge;
+  final DateTime selectedDay;
 
   bool get isProfile => type == _InfoCardType.profile;
 
-  void _navigateToDetailScreen(BuildContext context) {
-    if (selectedPet != null) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => isProfile
-              ? ProfileDetailScreen(
-                  selectedPet: selectedPet!,
-                  formatAnimalType: formatAnimalType,
+  Future<void> _navigateToDetailScreen(BuildContext context) async {
+    final pet = selectedPet;
+    if (pet == null) {
+      CustomSnackbar.show(
+        context: context,
+        message: 'No pet selected',
+        isSuccess: false,
+      );
+      return;
+    }
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => isProfile
+            ? ProfileDetailScreen(
+                selectedPet: pet,
+                formatAnimalType: formatAnimalType,
                 formatDobAndAge: formatDobAndAge,
               )
-            : HealthStatusDetailScreen(selectedPet: selectedPet!),
+            : HealthStatusDetailScreen(
+                selectedPet: pet,
+                selectedDay: selectedDay,
+              ),
       ),
-    );} else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No pet selected')),
+    );
+
+    if (context.mounted) {
+      context.read<HomeBloc>().add(LoadAnimalsEvent(selectedDay: selectedDay));
+    }
+  }
+
+  Widget _buildTitle(BuildContext context) {
+    return Container(
+      height: screenHeight * 0.045,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppTheme.primaryColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Center(
+        child: Text(
+          isProfile ? 'Profile' : 'Health Status',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: AppTheme.textWhiteColor,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyPetState() {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 20.0),
+        child: Text('No pet selected'),
+      ),
+    );
+  }
+
+  Widget _buildCardContent() {
+    final pet = selectedPet;
+    if (pet == null) {
+      return _buildEmptyPetState();
+    }
+
+    if (isProfile) {
+      return _ProfileInfoList(
+        screenWidth: screenWidth,
+        screenHeight: screenHeight,
+        selectedPet: pet,
+        formatAnimalType: formatAnimalType,
+        formatDobAndAge: formatDobAndAge,
       );
     }
+
+    return _HealthStatusList(
+      screenWidth: screenWidth,
+      screenHeight: screenHeight,
+      animalsTodoTask: pet.todoTasks,
+    );
+  }
+
+  Widget _buildDetailsButton(BuildContext context) {
+    return Center(
+      child: AppActionButton(
+        label: 'Details',
+        iconAsset: AssetsPath.rightArrow,
+        iconPosition: AppActionButtonIconPosition.trailing,
+        width: screenWidth * 0.3 - 10,
+        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+        borderRadius: 24,
+        onTap: () => _navigateToDetailScreen(context),
+        textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+          fontSize: 13,
+          fontWeight: FontWeight.w800,
+          color: AppTheme.textWhiteColor,
+        ),
+      ),
+    );
   }
 
   @override
@@ -65,72 +152,10 @@ class _InfoCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  height: screenHeight * 0.045,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Center(
-                    child: Text(
-                      isProfile ? 'Profile' : 'Health Status',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.textWhiteColor,
-                      ),
-                    ),
-                  ),
-                ),
-                if (isProfile)
-                  selectedPet != null
-                      ? _ProfileInfoList(
-                          screenWidth: screenWidth,
-                          screenHeight: screenHeight,
-                          selectedPet: selectedPet,
-                          formatAnimalType: formatAnimalType,
-                          formatDobAndAge: formatDobAndAge,
-                        )
-                      : const Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 20.0),
-                            child: Text('No pet selected'),
-                          ),
-                        )
-                  
-                else
-                  selectedPet != null
-                      ? _HealthStatusList(
-                          screenWidth: screenWidth,
-                          screenHeight: screenHeight,
-                          selectedPetId: selectedPet?.id ?? 0,
-                        )
-                      : const Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 20.0),
-                            child: Text('No pet selected'),
-                          ),
-                        ),
+                _buildTitle(context),
+                _buildCardContent(),
                 const SizedBox(height: 12),
-                Center(
-                  child: AppActionButton(
-                    label: 'Details',
-                    iconAsset: AssetsPath.rightArrow,
-                    iconPosition: AppActionButtonIconPosition.trailing,
-                    width: screenWidth * 0.3 - 10,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12.0,
-                      vertical: 6.0,
-                    ),
-                    borderRadius: 24,
-                    onTap: () => _navigateToDetailScreen(context),
-                    textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.textWhiteColor,
-                    ),
-                  ),
-                ),
+                _buildDetailsButton(context),
               ],
             ),
           ),
@@ -159,7 +184,7 @@ class _ProfileInfoList extends StatelessWidget {
 
   final double screenWidth;
   final double screenHeight;
-  final Animal? selectedPet;
+  final Animal selectedPet;
   final String Function(AnimalType type) formatAnimalType;
   final String Function(DateTime dob) formatDobAndAge;
 
@@ -171,7 +196,7 @@ class _ProfileInfoList extends StatelessWidget {
         children: [
           _ProfileInfoRow(
             label: 'Name',
-            value: selectedPet?.name ?? 'Unknown',
+            value: selectedPet.name,
             icon: Icons.person,
             screenWidth: screenWidth,
             screenHeight: screenHeight,
@@ -179,7 +204,7 @@ class _ProfileInfoList extends StatelessWidget {
           SizedBox(height: screenHeight * 0.006),
           _ProfileInfoRow(
             label: 'Type',
-            value: selectedPet != null ? formatAnimalType(selectedPet!.type) : 'Unknown',
+            value: formatAnimalType(selectedPet.type),
             icon: Icons.pets,
             screenWidth: screenWidth,
             screenHeight: screenHeight,
@@ -187,7 +212,7 @@ class _ProfileInfoList extends StatelessWidget {
           SizedBox(height: screenHeight * 0.006),
           _ProfileInfoRow(
             label: 'Breed',
-            value: selectedPet?.breed ?? 'Unknown',
+            value: selectedPet.breed,
             icon: Icons.info_outline,
             screenWidth: screenWidth,
             screenHeight: screenHeight,
@@ -195,7 +220,7 @@ class _ProfileInfoList extends StatelessWidget {
           SizedBox(height: screenHeight * 0.006),
           _ProfileInfoRow(
             label: 'DOB',
-            value: selectedPet != null ? formatDobAndAge(selectedPet!.dateOfBirth) : 'Unknown',
+            value: formatDobAndAge(selectedPet.dateOfBirth),
             icon: null,
             screenWidth: screenWidth,
             screenHeight: screenHeight,
@@ -311,25 +336,24 @@ class _HealthStatusList extends StatelessWidget {
   const _HealthStatusList({
     required this.screenWidth,
     required this.screenHeight,
-    required this.selectedPetId,
+    required this.animalsTodoTask,
   });
 
   final double screenWidth;
   final double screenHeight;
-  final int selectedPetId;
-
+  final List<AnimalsTodoTask> animalsTodoTask;
   @override
   Widget build(BuildContext context) {
-    final healthStatusList = mockHealthStatus[selectedPetId] ?? [];
+    final visibleTasks = animalsTodoTask.take(3).toList();
 
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
-        children: healthStatusList
+        children: visibleTasks
             .map(
               (status) => _HealthStatusItem(
-                status: status,
+                status: status.title,
                 screenWidth: screenWidth,
                 screenHeight: screenHeight,
               ),

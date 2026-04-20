@@ -1,7 +1,7 @@
-// ignore_for_file: deprecated_member_use
-
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mv_2634/models/animalsTodoTask.dart';
 import 'package:mv_2634/views/health_status_detail_screen.dart';
 import '../core/constant/assets_path.dart';
 import '../core/theme/theme.dart';
@@ -10,8 +10,8 @@ import '../models/animalsModels.dart';
 import 'add_new_pet_screen.dart';
 import '../widgets/common/app_action_button.dart';
 import '../widgets/common/app_top_bar.dart';
+import '../widgets/common/custom_snackbar.dart';
 import '../widgets/common/weakDayPicker.dart';
-import '../data/mockData.dart';
 import '../bloc/home/homeBloc.dart';
 import '../bloc/home/homeEvent.dart';
 import '../bloc/home/homeState.dart';
@@ -31,6 +31,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedPetIndex = 0;
+  late DateTime _selectedDay;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDay = _normalizeDay(DateTime.now());
+    context.read<HomeBloc>().add(LoadAnimalsEvent(selectedDay: _selectedDay));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +60,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   child: WeekDayPicker(
                     onDaySelected: (date) {
-                      debugPrint('Selected: $date');
+                      final normalizedDate = _normalizeDay(date);
+                      setState(() {
+                        _selectedDay = normalizedDate;
+                        _selectedPetIndex = 0;
+                      });
+                      context.read<HomeBloc>().add(
+                        LoadAnimalsEvent(selectedDay: normalizedDate),
+                      );
                     },
                     isAcronym: false,
                   ),
@@ -66,13 +81,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     // Handle side effects here if needed
                   },
                   child: BlocBuilder<HomeBloc, HomeState>(
-                    buildWhen: (previous, current) => previous.animals != current.animals || previous.isLoading != current.isLoading,
+                    buildWhen: (previous, current) =>
+                        previous.animals != current.animals ||
+                        previous.isLoading != current.isLoading,
                     builder: (context, state) {
-                      // Trigger load animals if not loaded yet
-                      if (state.animals.isEmpty && !state.isLoading) {
-                        context.read<HomeBloc>().add(LoadAnimalsEvent());
-                      }
-
                       if (state.isLoading) {
                         return const Center(child: CircularProgressIndicator());
                       }
@@ -88,19 +100,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           setState(() => _selectedPetIndex = index);
                         },
                         onAddPetPressed: () {
-                          var selectedPet = animals.isNotEmpty
-                              ? animals[_selectedPetIndex % animals.length]
-                              : null;
-    
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) =>
-                                  AddNewPetScreen(initialPet: selectedPet),
+                                  AddNewPetScreen(selectedDay: _selectedDay),
                             ),
                           );
                         },
                         formatAnimalType: animalTypeLabel,
                         formatDobAndAge: _formatDobAndAge,
+                        selectedDay: _selectedDay,
                       );
                     },
                   ),
@@ -126,5 +135,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final month = dob.month.toString().padLeft(2, '0');
     final year = (dob.year % 100).toString().padLeft(2, '0');
     return '$day/$month/$year ($age y.o.)';
+  }
+
+  DateTime _normalizeDay(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
   }
 }

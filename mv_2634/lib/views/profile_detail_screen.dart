@@ -15,7 +15,10 @@ class ProfileDetailScreen extends StatelessWidget {
   void _navigateToEditScreen(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => AddNewPetScreen(initialPet: selectedPet),
+        builder: (_) => AddNewPetScreen(
+          initialPet: selectedPet,
+          selectedDay: selectedPet.createdAt,
+        ),
       ),
     );
   }

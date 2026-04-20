@@ -6,12 +6,14 @@ class _PetAvatarList extends StatelessWidget {
     required this.screenHeight,
     required this.selectedPetIndex,
     required this.onPetSelected,
+    required this.animals,
   });
 
   final double screenWidth;
   final double screenHeight;
   final int selectedPetIndex;
   final ValueChanged<int> onPetSelected;
+  final List<Animal> animals;
 
   @override
   Widget build(BuildContext context) {
@@ -21,11 +23,11 @@ class _PetAvatarList extends StatelessWidget {
       height: listHeight,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        itemCount: mockAnimals.length,
+        itemCount: animals.length,
         padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
         itemBuilder: (context, index) {
-          final isLast = index == mockAnimals.length - 1;
-          final pet = mockAnimals[index];
+          final isLast = index == animals.length - 1;
+          final pet = animals[index];
 
           return Row(
             mainAxisSize: MainAxisSize.min,
@@ -86,8 +88,8 @@ class _PetAvatarItem extends StatelessWidget {
                 : Border.all(color: AppTheme.backgroundColor, width: 2),
           ),
           child: ClipOval(
-            child: Image.network(
-              pet.imageUrl,
+            child: Image.file(
+              File(pet.imageUrl),
               width: avatarSize,
               height: avatarSize,
               fit: BoxFit.cover,

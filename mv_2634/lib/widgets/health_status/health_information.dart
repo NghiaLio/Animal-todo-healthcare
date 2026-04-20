@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 part of '../../views/health_status_detail_screen.dart';
 
 class _HardCodeInformation extends StatelessWidget {

@@ -10,6 +10,7 @@ class _HomeBodyInformation extends StatelessWidget {
     required this.onAddPetPressed,
     required this.formatAnimalType,
     required this.formatDobAndAge,
+    required this.selectedDay,
   });
 
   final double screenWidth;
@@ -20,11 +21,10 @@ class _HomeBodyInformation extends StatelessWidget {
   final VoidCallback onAddPetPressed;
   final String Function(AnimalType type) formatAnimalType;
   final String Function(DateTime dob) formatDobAndAge;
+  final DateTime selectedDay;
 
   @override
   Widget build(BuildContext context) {
-    
-
     final selectedPet = animals.isNotEmpty
         ? animals[selectedPetIndex % animals.length]
         : null;
@@ -52,6 +52,7 @@ class _HomeBodyInformation extends StatelessWidget {
                     screenHeight: screenHeight,
                     selectedPetIndex: selectedPetIndex,
                     onPetSelected: onPetSelected,
+                    animals: animals,
                   )
                 : const Center(child: Text('No pets available')),
             animals.isEmpty
@@ -70,6 +71,7 @@ class _HomeBodyInformation extends StatelessWidget {
                       selectedPet: selectedPet,
                       formatAnimalType: formatAnimalType,
                       formatDobAndAge: formatDobAndAge,
+                      selectedDay: selectedDay,
                     ),
                   ),
                   SizedBox(width: screenWidth * 0.02 - 2),
@@ -81,6 +83,7 @@ class _HomeBodyInformation extends StatelessWidget {
                       selectedPet: selectedPet,
                       formatAnimalType: formatAnimalType,
                       formatDobAndAge: formatDobAndAge,
+                      selectedDay: selectedDay,
                     ),
                   ),
                 ],

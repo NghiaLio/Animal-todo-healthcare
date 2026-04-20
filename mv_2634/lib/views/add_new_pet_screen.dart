@@ -25,9 +25,14 @@ part '../widgets/add_new_pets/add_new_pet_app_bar.dart';
 part '../widgets/add_new_pets/add_new_pet_header.dart';
 
 class AddNewPetScreen extends StatefulWidget {
-  const AddNewPetScreen({super.key, this.initialPet});
+  const AddNewPetScreen({
+    super.key,
+    this.initialPet,
+    required this.selectedDay,
+  });
 
   final Animal? initialPet;
+  final DateTime selectedDay;
 
   @override
   State<AddNewPetScreen> createState() => _AddNewPetScreenState();
@@ -38,6 +43,7 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
   static const _kLabelSpacingFactor = 0.012;
 
   final _formKey = GlobalKey<FormState>();
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
 
   late final TextEditingController _nameController;
   late final TextEditingController _breedController;
@@ -57,25 +63,17 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
     super.initState();
     final pet = widget.initialPet;
     _selectedImagePath = pet?.imageUrl;
-    _nameController = TextEditingController(
-      text: pet?.name,
-    );
-    _breedController = TextEditingController(
-      text: pet?.breed,
-    );
+    _nameController = TextEditingController(text: pet?.name);
+    _breedController = TextEditingController(text: pet?.breed);
     _weightController = TextEditingController(
       text: pet != null ? '${pet.weight} Kg' : null,
     );
-    _allergyController = TextEditingController(
-      text: pet?.allergies,
-    );
+    _allergyController = TextEditingController(text: pet?.allergies);
     _dateOfBirthController = TextEditingController(
       text: pet != null ? _formatDate(pet.dateOfBirth) : null,
     );
     _selectedSex = pet?.sex ?? 'Female';
-    _selectedAnimalType = pet != null
-        ? animalTypeLabel(pet.type)
-        : 'Cat';
+    _selectedAnimalType = pet != null ? animalTypeLabel(pet.type) : 'Cat';
   }
 
   @override
@@ -149,44 +147,55 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
                               ),
                               child: SingleChildScrollView(
                                 physics: const BouncingScrollPhysics(),
-                                child: Column(
-                                  children: [
-                                    _buildSectionTitle(
-                                      'General information',
-                                      screenWidth,
-                                    ),
-                                    _buildGeneralInformationForm(
-                                      screenWidth,
-                                      screenHeight,
-                                    ),
-                                    SizedBox(
-                                      height:
-                                          screenHeight *
-                                          _kVerticalFieldSpacingFactor,
-                                    ),
-                                    _buildSectionTitle(
-                                      'Health Conditions',
-                                      screenWidth,
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 20.0,
+                                child: Form(
+                                  key: _formKey,
+                                  autovalidateMode: _autovalidateMode,
+                                  child: Column(
+                                    children: [
+                                      _buildSectionTitle(
+                                        'General information',
+                                        screenWidth,
                                       ),
-                                      child: _buildLabeledInput(
-                                        label: 'Allergies',
-                                        child: TextFormField(
-                                          controller: _allergyController,
-                                          decoration: _inputDecoration(
-                                            hintText: 'Enter allergies',
-                                          ),
-                                          style: _inputTextStyle(context),
+                                      _buildGeneralInformationForm(
+                                        screenWidth,
+                                        screenHeight,
+                                      ),
+                                      SizedBox(
+                                        height:
+                                            screenHeight *
+                                            _kVerticalFieldSpacingFactor,
+                                      ),
+                                      _buildSectionTitle(
+                                        'Health Conditions',
+                                        screenWidth,
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 24.0,
                                         ),
-                                        screenWidth: screenWidth,
-                                        screenHeight: screenHeight,
+                                        child: _buildLabeledInput(
+                                          label: 'Allergies',
+                                          child: TextFormField(
+                                            controller: _allergyController,
+                                            decoration: _inputDecoration(
+                                              hintText: 'Enter allergies',
+                                            ),
+                                            style: _inputTextStyle(context),
+                                            validator: (value) {
+                                              if (value != null &&
+                                                  value.length > 200) {
+                                                return 'Allergies info is too long';
+                                              }
+                                              return null;
+                                            },
+                                          ),
+                                          screenWidth: screenWidth,
+                                          screenHeight: screenHeight,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                  ],
+                                      const SizedBox(height: 10),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -259,6 +268,7 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
             label: "Pet's Name",
             child: TextFormField(
               controller: _nameController,
+              textCapitalization: TextCapitalization.words,
               decoration: _inputDecoration(hintText: 'Enter pet name'),
               style: _inputTextStyle(context),
               validator: (value) {
@@ -354,6 +364,9 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
             child: TextFormField(
               style: _inputTextStyle(context),
               controller: _weightController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: _inputDecoration(
                 suffixText: 'Kg',
                 hintText: 'Enter weight',
@@ -362,7 +375,9 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
                 if (value == null || value.trim().isEmpty) {
                   return 'Weight is required';
                 }
-                final weight = double.tryParse(value.replaceAll(RegExp(r'[^0-9\.]'), ''));
+                final weight = double.tryParse(
+                  value.replaceAll(RegExp(r'[^0-9\.]'), ''),
+                );
                 if (weight == null || weight <= 0) {
                   return 'Enter a valid weight';
                 }
@@ -390,14 +405,13 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
     required double screenWidth,
     required double screenHeight,
   }) {
-    final fieldHeight = screenHeight * 0.042;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(label, style: _fieldLabelStyle(context)),
         SizedBox(height: screenWidth * _kLabelSpacingFactor),
-        SizedBox(height: fieldHeight, child: child),
+        child,
       ],
     );
   }
@@ -592,13 +606,22 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: AppTheme.primaryColor, width: 1.2),
       ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Colors.red, width: 1),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Colors.red, width: 1.2),
+      ),
+      errorStyle: const TextStyle(height: 0.8, fontSize: 11),
     );
   }
 
   Future<void> _pickImage() async {
     final imagePicker = ImagePicker();
     final pickedFile = await imagePicker.pickImage(
-      source: ImageSource.camera,
+      source: ImageSource.gallery,
       imageQuality: 80,
     );
     if (pickedFile == null) {
@@ -630,7 +653,13 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
   }
 
   Future<void> _saveAnimal() async {
-    if (_formKey.currentState?.validate() == false) {
+    final isValid = _formKey.currentState?.validate() ?? false;
+    if (!isValid) {
+      if (_autovalidateMode != AutovalidateMode.onUserInteraction) {
+        setState(() {
+          _autovalidateMode = AutovalidateMode.onUserInteraction;
+        });
+      }
       return;
     }
 
@@ -648,7 +677,16 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
             _weightController.text.replaceAll(RegExp(r'[^0-9\.]'), ''),
           ) ??
           0,
-      allergies: _allergyController.text.trim(),
+      allergies: _allergyController.text.trim().isEmpty
+          ? 'None'
+          : _allergyController.text.trim(),
+      createdAt:
+          widget.initialPet?.createdAt ??
+          DateTime(
+            widget.selectedDay.year,
+            widget.selectedDay.month,
+            widget.selectedDay.day,
+          ),
     );
 
     if (widget.initialPet != null && widget.initialPet!.id != 0) {

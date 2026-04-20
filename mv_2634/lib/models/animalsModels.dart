@@ -24,6 +24,7 @@ class Animal {
   final double weight;
   final String allergies;
   final List<AnimalsTodoTask> todoTasks;
+  final DateTime createdAt;
 
   Animal({
     required this.id,
@@ -36,6 +37,7 @@ class Animal {
     required this.weight,
     required this.allergies,
     this.todoTasks = const [],
+    required this.createdAt,
   });
 
   Animal copyWith({
@@ -49,7 +51,8 @@ class Animal {
     double? weight,
     String? allergies,
     List<AnimalsTodoTask>? todoTasks,
-  }){
+    DateTime? createdAt,
+  }) {
     return Animal(
       id: id ?? this.id,
       name: name ?? this.name,
@@ -61,11 +64,14 @@ class Animal {
       weight: weight ?? this.weight,
       allergies: allergies ?? this.allergies,
       todoTasks: todoTasks ?? this.todoTasks,
-
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 
   factory Animal.fromMap(Map<String, dynamic> map) {
+    final rawTodoTasks = map['todoTasks'];
+    final rawCreatedAt = map['createdAt'] as String?;
+
     return Animal(
       id: map['id'] as int,
       name: map['name'] as String,
@@ -76,7 +82,14 @@ class Animal {
       dateOfBirth: DateTime.parse(map['dateOfBirth']),
       weight: (map['weight'] as num).toDouble(),
       allergies: map['allergies'] as String,
-      todoTasks: (map['todoTasks'] as List<dynamic>).map((e) => AnimalsTodoTask.fromMap(e)).toList(),
+      todoTasks: rawTodoTasks is List<dynamic>
+          ? rawTodoTasks
+                .map((e) => AnimalsTodoTask.fromMap(e as Map<String, dynamic>))
+                .toList()
+          : const [],
+      createdAt: rawCreatedAt != null
+          ? DateTime.parse(rawCreatedAt)
+          : DateTime.now(),
     );
   }
 
@@ -92,5 +105,7 @@ class Animal {
       'weight': weight,
       'allergies': allergies,
       'todoTasks': todoTasks.map((e) => e.toMap()).toList(),
-    };}
+      'createdAt': createdAt.toIso8601String(),
+    };
+  }
 }
