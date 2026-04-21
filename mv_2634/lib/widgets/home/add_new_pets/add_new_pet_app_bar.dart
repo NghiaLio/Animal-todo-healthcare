@@ -1,4 +1,4 @@
-part of '../../views/add_new_pet_screen.dart';
+part of '../../../views/home/add_new_pet_screen.dart';
 
 class _CustomAppBar extends StatelessWidget {
   const _CustomAppBar({super.key});

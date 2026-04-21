@@ -20,12 +20,35 @@ const String columnTitle = 'title';
 const String columnDueDate = 'dueDate';
 const String columnIsCompleted = 'isCompleted';
 
+const String tableTodoSchedule = 'todo_schedule';
+const String columnScheduleId = 'id';
+const String columnStartTime = 'startTime';
+const String columnEndTime = 'endTime';
+const String columnDate = 'date';
+const String columnScheduleTitle = 'title';
+const String columnLocation = 'location';
+const String columnOwner = 'owner';
+const String columnCardColor = 'cardColor';
+
+const String tableNotifications = 'notifications';
+const String columnNotificationId = 'id';
+const String columnNotificationAssetIcon = 'assetIcon';
+const String columnNotificationTitle = 'title';
+const String columnNotificationTime = 'time';
+const String columnNotificationDate = 'date';
+
+const String tableChatMessages = 'chat_messages';
+const String columnChatId = 'id';
+const String columnChatText = 'text';
+const String columnChatIsUser = 'isUser';
+const String columnChatTimestamp = 'timestamp';
+
 class DatabaseHelper {
   DatabaseHelper._privateConstructor();
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
 
   static const _databaseName = 'pet_manager.db';
-  static const _databaseVersion = 2;
+  static const _databaseVersion = 5;
 
   Database? _database;
 
@@ -78,6 +101,38 @@ class DatabaseHelper {
         FOREIGN KEY($columnAnimalForeignKey) REFERENCES $tableAnimals($columnAnimalId) ON DELETE CASCADE
       )
     ''');
+
+    await db.execute('''
+      CREATE TABLE $tableTodoSchedule (
+        $columnScheduleId INTEGER PRIMARY KEY AUTOINCREMENT,
+        $columnStartTime TEXT NOT NULL,
+        $columnEndTime TEXT NOT NULL,
+        $columnDate TEXT NOT NULL,
+        $columnScheduleTitle TEXT NOT NULL,
+        $columnLocation TEXT NOT NULL,
+        $columnOwner TEXT NOT NULL,
+        $columnCardColor INTEGER NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE $tableNotifications (
+        $columnNotificationId INTEGER PRIMARY KEY AUTOINCREMENT,
+        $columnNotificationAssetIcon TEXT NOT NULL,
+        $columnNotificationTitle TEXT NOT NULL,
+        $columnNotificationTime TEXT NOT NULL,
+        $columnNotificationDate TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE $tableChatMessages (
+        $columnChatId INTEGER PRIMARY KEY AUTOINCREMENT,
+        $columnChatText TEXT NOT NULL,
+        $columnChatIsUser INTEGER NOT NULL,
+        $columnChatTimestamp TEXT NOT NULL
+      )
+    ''');
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -87,6 +142,44 @@ class DatabaseHelper {
       );
       final nowIso = DateTime.now().toIso8601String();
       await db.update(tableAnimals, {columnCreatedAt: nowIso});
+    }
+
+    if (oldVersion < 3) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS $tableTodoSchedule (
+          $columnScheduleId INTEGER PRIMARY KEY AUTOINCREMENT,
+          $columnStartTime TEXT NOT NULL,
+          $columnEndTime TEXT NOT NULL,
+          $columnDate TEXT NOT NULL,
+          $columnScheduleTitle TEXT NOT NULL,
+          $columnLocation TEXT NOT NULL,
+          $columnOwner TEXT NOT NULL,
+          $columnCardColor INTEGER NOT NULL
+        )
+      ''');
+    }
+
+    if (oldVersion < 4) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS $tableNotifications (
+          $columnNotificationId INTEGER PRIMARY KEY AUTOINCREMENT,
+          $columnNotificationAssetIcon TEXT NOT NULL,
+          $columnNotificationTitle TEXT NOT NULL,
+          $columnNotificationTime TEXT NOT NULL,
+          $columnNotificationDate TEXT NOT NULL
+        )
+      ''');
+    }
+
+    if (oldVersion < 5) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS $tableChatMessages (
+          $columnChatId INTEGER PRIMARY KEY AUTOINCREMENT,
+          $columnChatText TEXT NOT NULL,
+          $columnChatIsUser INTEGER NOT NULL,
+          $columnChatTimestamp TEXT NOT NULL
+        )
+      ''');
     }
   }
 }

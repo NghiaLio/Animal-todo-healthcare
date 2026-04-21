@@ -3,10 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:mv_2634/core/theme/theme.dart';
 import 'package:mv_2634/views/movieScreen.dart';
-import 'homeScreen.dart';
-import 'todoScreen.dart';
+import '../core/utils/notificationService.dart';
+import 'home/homeScreen.dart';
+import 'Todo/todoScreen.dart';
 import 'chatBotScreen.dart';
-import 'notificationsScreen.dart';
+import 'Notifications/notificationsScreen.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
@@ -52,6 +53,8 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
 
     // Khởi động animation cho item đầu tiên
     _animationControllers[0].forward();
+
+    NotificationService.instance.requestPermission();
   }
 
   @override
@@ -65,6 +68,9 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
 
   void _onNavItemTapped(int index) {
     if (index != _currentIndex) {
+      // Unfocus keyboard when switching screens
+      FocusScope.of(context).unfocus();
+
       // Dừng animation item cũ
       _animationControllers[_currentIndex].reverse();
 

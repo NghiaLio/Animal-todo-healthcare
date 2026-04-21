@@ -72,5 +72,12 @@
 	<string>App cần quyền truy cập camera để chụp ảnh.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>App cần quyền truy cập microphone để quay video kèm âm thanh.</string>
+	<key>NSUserNotificationUsageDescription</key>
+	<string>App cần quyền thông báo để nhắc nhở bạn về lịch hẹn và chăm sóc thú cưng.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>

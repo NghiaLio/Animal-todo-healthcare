@@ -1,6 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
-part of '../../views/homeScreen.dart';
+part of '../../views/home/homeScreen.dart';
 
 enum _InfoCardType { profile, healthStatus }
 
@@ -113,7 +113,8 @@ class _InfoCard extends StatelessWidget {
       child: AppActionButton(
         label: 'Details',
         iconAsset: AssetsPath.rightArrow,
-        iconPosition: AppActionButtonIconPosition.trailing,
+        // iconPosition: AppActionButtonIconPosition.trailing,
+        pinIconToEdge: false,
         width: screenWidth * 0.3 - 10,
         padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
         borderRadius: 24,

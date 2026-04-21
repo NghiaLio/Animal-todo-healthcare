@@ -15,6 +15,7 @@ class AssetsPath {
 
   static const String whiskers1 = 'assets/images/ria1.png';
   static const String whiskers2 = 'assets/images/ria2.png';
+  static const String image1 = 'assets/images/image1.png';
 
   // Icons
   static const String calendar03 =

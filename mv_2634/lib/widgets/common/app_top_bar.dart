@@ -46,24 +46,34 @@ class AppTopBar extends StatelessWidget {
         top: screenHeight * verticalPaddingFactor,
         bottom: 12,
       ),
-      child: Row(
+      child: Stack(
+        alignment: Alignment.center,
         children: [
-          CustomBackButton(size: leadingSlotWidth, onPressed: onBackPressed),
-          Expanded(
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style:
-                  titleStyle ??
-                  Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: titleColor,
-                    fontWeight: FontWeight.w800,
-                  ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: CustomBackButton(
+              size: leadingSlotWidth,
+              onPressed: onBackPressed,
             ),
           ),
-          SizedBox(
-            width: trailingSlotWidth,
-            child: Align(alignment: Alignment.centerRight, child: action),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style:
+                titleStyle ??
+                Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: titleColor,
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: SizedBox(
+              width: trailingSlotWidth,
+              child: Align(alignment: Alignment.centerRight, child: action),
+            ),
           ),
         ],
       ),

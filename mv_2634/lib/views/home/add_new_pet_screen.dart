@@ -10,19 +10,19 @@ import 'package:mv_2634/core/constant/add_new_pet_constants.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
-import '../bloc/home/homeBloc.dart';
-import '../bloc/home/homeEvent.dart';
-import '../bloc/home/homeState.dart';
-import '../core/constant/assets_path.dart';
-import '../core/theme/theme.dart';
-import '../core/utils/animal_type_utils.dart';
-import '../models/animalsModels.dart';
-import '../widgets/common/app_action_button.dart';
-import '../widgets/common/custom_back_button.dart';
-import '../widgets/common/custom_snackbar.dart';
+import '../../bloc/home/homeBloc.dart';
+import '../../bloc/home/homeEvent.dart';
+import '../../bloc/home/homeState.dart';
+import '../../core/constant/assets_path.dart';
+import '../../core/theme/theme.dart';
+import '../../core/utils/animal_type_utils.dart';
+import '../../models/animalsModels.dart';
+import '../../widgets/common/app_action_button.dart';
+import '../../widgets/common/custom_back_button.dart';
+import '../../widgets/common/custom_snackbar.dart';
 
-part '../widgets/add_new_pets/add_new_pet_app_bar.dart';
-part '../widgets/add_new_pets/add_new_pet_header.dart';
+part '../../widgets/home/add_new_pets/add_new_pet_app_bar.dart';
+part '../../widgets/home/add_new_pets/add_new_pet_header.dart';
 
 class AddNewPetScreen extends StatefulWidget {
   const AddNewPetScreen({

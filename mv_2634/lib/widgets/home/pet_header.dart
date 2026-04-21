@@ -1,4 +1,4 @@
-part of '../../views/homeScreen.dart';
+part of '../../views/home/homeScreen.dart';
 
 class _PetHeader extends StatelessWidget {
   const _PetHeader({
@@ -45,10 +45,11 @@ class _PetHeader extends StatelessWidget {
               AppActionButton(
                 label: 'Add new Pet',
                 icon: Icons.add_circle_outline_rounded,
-                iconPosition: AppActionButtonIconPosition.trailing,
+                // iconPosition: AppActionButtonIconPosition.,
+                pinIconToEdge: false,
                 width: screenWidth * 0.35,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12.0,
+                  horizontal: 6.0,
                   vertical: 6.0,
                 ),
                 borderRadius: 50,

@@ -14,10 +14,12 @@ class CustomSnackbar {
         message,
         style: TextStyle(
           color: isSuccess ? AppTheme.textWhiteColor : Colors.red,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
         ),
       ),
-      backgroundColor: isSuccess ? AppTheme.primaryColor : Colors.red.shade700,
+      backgroundColor: isSuccess
+          ? AppTheme.primaryColor
+          : const Color.fromARGB(255, 232, 155, 150),
       duration: duration,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

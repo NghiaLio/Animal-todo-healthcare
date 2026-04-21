@@ -1,4 +1,4 @@
-part of '../../views/homeScreen.dart';
+part of '../../views/home/homeScreen.dart';
 
 class _HomeBodyInformation extends StatelessWidget {
   const _HomeBodyInformation({

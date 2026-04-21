@@ -4,17 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mv_2634/bloc/health_detail/healthDetailState.dart';
 
-import '../bloc/health_detail/healthDetailBloc.dart';
-import '../bloc/health_detail/healthDetailEvent.dart';
-import '../core/constant/assets_path.dart';
-import '../core/theme/theme.dart';
-import '../models/animalsModels.dart';
-import '../widgets/common/app_action_button.dart';
-import '../widgets/common/app_top_bar.dart';
+import '../../bloc/health_detail/healthDetailBloc.dart';
+import '../../bloc/health_detail/healthDetailEvent.dart';
+import '../../core/constant/assets_path.dart';
+import '../../core/theme/theme.dart';
+import '../../models/animalsModels.dart';
+import '../../widgets/common/app_action_button.dart';
+import '../../widgets/common/app_top_bar.dart';
 
-part '../widgets/health_status/health_header.dart';
-part '../widgets/health_status/health_information.dart';
-part '../widgets/health_status/health_bottom.dart';
+part '../../widgets/home/health_status/health_header.dart';
+part '../../widgets/home/health_status/health_information.dart';
+part '../../widgets/home/health_status/health_bottom.dart';
 
 class HealthStatusDetailScreen extends StatelessWidget {
   const HealthStatusDetailScreen({

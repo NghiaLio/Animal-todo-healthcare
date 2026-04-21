@@ -2,24 +2,25 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mv_2634/models/animalsTodoTask.dart';
-import 'package:mv_2634/views/health_status_detail_screen.dart';
-import '../core/constant/assets_path.dart';
-import '../core/theme/theme.dart';
-import '../core/utils/animal_type_utils.dart';
-import '../models/animalsModels.dart';
+import 'package:mv_2634/views/home/health_status_detail_screen.dart';
+import '../../core/constant/assets_path.dart';
+import '../../core/theme/theme.dart';
+import '../../core/utils/animal_type_utils.dart';
+import '../../models/animalsModels.dart';
 import 'add_new_pet_screen.dart';
-import '../widgets/common/app_action_button.dart';
-import '../widgets/common/app_top_bar.dart';
-import '../widgets/common/custom_snackbar.dart';
-import '../widgets/common/weakDayPicker.dart';
-import '../bloc/home/homeBloc.dart';
-import '../bloc/home/homeEvent.dart';
-import '../bloc/home/homeState.dart';
+import '../../widgets/common/app_action_button.dart';
+import '../../widgets/common/app_top_bar.dart';
+import '../../widgets/common/custom_snackbar.dart';
+import '../../widgets/common/weakDayPicker.dart';
+import '../../core/utils/notificationService.dart';
+import '../../bloc/home/homeBloc.dart';
+import '../../bloc/home/homeEvent.dart';
+import '../../bloc/home/homeState.dart';
 
-part '../widgets/home/home_body_information.dart';
-part '../widgets/home/pet_header.dart';
-part '../widgets/home/pet_avatar_list.dart';
-part '../widgets/home/info_card.dart';
+part '../../widgets/home/home_body_information.dart';
+part '../../widgets/home/pet_header.dart';
+part '../../widgets/home/pet_avatar_list.dart';
+part '../../widgets/home/info_card.dart';
 part 'profile_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -38,6 +39,11 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _selectedDay = _normalizeDay(DateTime.now());
     context.read<HomeBloc>().add(LoadAnimalsEvent(selectedDay: _selectedDay));
+    _initNotifications();
+  }
+
+  Future<void> _initNotifications() async {
+    await NotificationService.instance.requestPermission();
   }
 
   @override

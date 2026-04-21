@@ -4,6 +4,8 @@ import '../../core/theme/theme.dart';
 
 enum AppActionButtonIconPosition { leading, trailing }
 
+enum AppActionButtonContentAlignment { left, center, right }
+
 class AppActionButton extends StatelessWidget {
   const AppActionButton({
     super.key,
@@ -23,6 +25,8 @@ class AppActionButton extends StatelessWidget {
     this.textSize,
     this.iconSize = 18,
     this.labelSpacing = 4,
+    this.pinIconToEdge = true,
+    this.contentAlignment = AppActionButtonContentAlignment.center,
   });
 
   final String label;
@@ -41,6 +45,8 @@ class AppActionButton extends StatelessWidget {
   final double? textSize;
   final double iconSize;
   final double labelSpacing;
+  final bool pinIconToEdge;
+  final AppActionButtonContentAlignment contentAlignment;
 
   bool get hasIcon => icon != null || iconAsset != null;
 
@@ -72,24 +78,82 @@ class AppActionButton extends StatelessWidget {
     return baseStyle;
   }
 
+  Alignment _resolvedAlignment() {
+    switch (contentAlignment) {
+      case AppActionButtonContentAlignment.left:
+        return Alignment.centerLeft;
+      case AppActionButtonContentAlignment.right:
+        return Alignment.centerRight;
+      case AppActionButtonContentAlignment.center:
+        return Alignment.center;
+    }
+  }
+
+  MainAxisAlignment _resolvedMainAxisAlignment() {
+    switch (contentAlignment) {
+      case AppActionButtonContentAlignment.left:
+        return MainAxisAlignment.start;
+      case AppActionButtonContentAlignment.right:
+        return MainAxisAlignment.end;
+      case AppActionButtonContentAlignment.center:
+        return MainAxisAlignment.center;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final content = Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (hasIcon && iconPosition == AppActionButtonIconPosition.leading) ...[
-          _buildLeadingOrTrailingIcon(),
-          SizedBox(width: labelSpacing),
-        ],
-        Text(label, style: _resolvedTextStyle(context)),
-        if (hasIcon &&
-            iconPosition == AppActionButtonIconPosition.trailing) ...[
-          SizedBox(width: labelSpacing),
-          _buildLeadingOrTrailingIcon(),
-        ],
-      ],
-    );
+    final content = hasIcon && pinIconToEdge
+        ? Stack(
+            children: [
+              Align(
+                alignment: _resolvedAlignment(),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: iconSize + (labelSpacing * 2) + 8,
+                  ),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _resolvedTextStyle(context),
+                  ),
+                ),
+              ),
+              Align(
+                alignment: iconPosition == AppActionButtonIconPosition.leading
+                    ? Alignment.centerLeft
+                    : Alignment.centerRight,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: labelSpacing),
+                  child: _buildLeadingOrTrailingIcon(),
+                ),
+              ),
+            ],
+          )
+        : Row(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: _resolvedMainAxisAlignment(),
+            children: [
+              if (hasIcon &&
+                  iconPosition == AppActionButtonIconPosition.leading) ...[
+                _buildLeadingOrTrailingIcon(),
+                SizedBox(width: labelSpacing),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _resolvedTextStyle(context),
+                ),
+              ),
+              if (hasIcon &&
+                  iconPosition == AppActionButtonIconPosition.trailing) ...[
+                SizedBox(width: labelSpacing),
+                _buildLeadingOrTrailingIcon(),
+              ],
+            ],
+          );
 
     return GestureDetector(
       onTap: onTap,

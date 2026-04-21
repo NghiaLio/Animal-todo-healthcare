@@ -1,4 +1,4 @@
-part of '../../views/health_status_detail_screen.dart';
+part of '../../../views/home/health_status_detail_screen.dart';
 
 class _HealthHeader extends StatelessWidget {
   final VoidCallback onAddPetPressed;
@@ -39,13 +39,14 @@ class _HealthHeader extends StatelessWidget {
               label: 'Add Entry',
               icon: Icons.add_circle_outline_rounded,
               labelSpacing: screenWidth * 0.02,
-              iconPosition: AppActionButtonIconPosition.trailing,
+              // iconPosition: AppActionButtonIconPosition.trailing,
               width: screenWidth * 0.3 - 5,
               padding: const EdgeInsets.symmetric(
                 horizontal: 4.0,
                 vertical: 4.0,
               ),
               borderRadius: 50,
+              pinIconToEdge: false,
               onTap: onAddPetPressed,
               textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppTheme.textWhiteColor,

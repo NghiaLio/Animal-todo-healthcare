@@ -180,10 +180,10 @@ class ProfileDetailScreen extends StatelessWidget {
                       iconSize: 24,
                       labelSpacing: 10,
                       icon: Icons.handyman_outlined,
-                      iconPosition: AppActionButtonIconPosition.trailing,
-                      width: screenWidth * 0.42,
+                      pinIconToEdge: false,
+                      width: screenWidth * 0.4,
                       padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.07,
+                        horizontal: screenWidth * 0.05,
                         vertical: screenHeight * 0.012,
                       ),
                       borderRadius: 50,

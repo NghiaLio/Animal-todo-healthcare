@@ -1,6 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
-part of '../../views/health_status_detail_screen.dart';
+part of '../../../views/home/health_status_detail_screen.dart';
 
 class _BottomHealth extends StatefulWidget {
   final double screenWidth;
@@ -480,17 +480,17 @@ class _BottomHealthState extends State<_BottomHealth> {
                 label: 'Add',
                 icon: Icons.add_circle_outline_rounded,
                 iconPosition: AppActionButtonIconPosition.trailing,
-                width: screenWidth * 0.4,
+                width: screenWidth * 0.3,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10.0,
-                  vertical: 4.0,
+                  // horizontal: 10.0,
+                  vertical: 8.0,
                 ),
-                labelSpacing: screenWidth * 0.02,
                 borderRadius: 50,
+                iconSize: 24,
                 onTap: () {
                   _showAddTodoDialog(screenWidth, screenHeight);
                 },
-                textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+                textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppTheme.textWhiteColor,
                   fontWeight: FontWeight.w600,
                 ),
