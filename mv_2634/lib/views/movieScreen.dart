@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../core/theme/theme.dart';
+
 class MovieScreen extends StatelessWidget {
   const MovieScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Movies'),
-        centerTitle: true,
-        elevation: 0,
-      ),
+      backgroundColor: AppTheme.secondBackgroundColor,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

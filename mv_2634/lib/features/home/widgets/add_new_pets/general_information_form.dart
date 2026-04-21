@@ -1,0 +1,262 @@
+import 'package:flutter/material.dart';
+import '../../../../core/constant/add_new_pet_constants.dart';
+import '../../../../core/theme/theme.dart';
+
+import '../../../../core/utils/animal_type_utils.dart';
+
+class GeneralInformationForm extends StatelessWidget {
+  final TextEditingController nameController;
+  final TextEditingController breedController;
+  final TextEditingController weightController;
+  final TextEditingController dateOfBirthController;
+  final String selectedSex;
+  final String selectedAnimalType;
+  final ValueChanged<String?> onSexChanged;
+  final ValueChanged<String?> onAnimalTypeChanged;
+  final VoidCallback onDateOfBirthTap;
+  final double screenWidth;
+  final double screenHeight;
+
+  const GeneralInformationForm({
+    super.key,
+    required this.nameController,
+    required this.breedController,
+    required this.weightController,
+    required this.dateOfBirthController,
+    required this.selectedSex,
+    required this.selectedAnimalType,
+    required this.onSexChanged,
+    required this.onAnimalTypeChanged,
+    required this.onDateOfBirthTap,
+    required this.screenWidth,
+    required this.screenHeight,
+  });
+
+  static const _kVerticalFieldSpacingFactor = 0.01;
+  static const _kLabelSpacingFactor = 0.012;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+      child: Column(
+        children: [
+          _buildLabeledInput(
+            context: context,
+            label: "Pet's Name",
+            child: TextFormField(
+              controller: nameController,
+              textCapitalization: TextCapitalization.words,
+              decoration: _inputDecoration(hintText: 'Enter pet name'),
+              style: _inputTextStyle(context),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Pet name is required';
+                }
+                return null;
+              },
+            ),
+          ),
+          SizedBox(height: screenHeight * _kVerticalFieldSpacingFactor),
+          _buildLabeledInput(
+            context: context,
+            label: 'Sex',
+            child: _buildDropdownField(
+              context: context,
+              value: selectedSex,
+              items: sexOptions,
+              onChanged: onSexChanged,
+            ),
+          ),
+          SizedBox(height: screenHeight * _kVerticalFieldSpacingFactor),
+          _buildLabeledInput(
+            context: context,
+            label: 'Animal Type',
+            child: _buildDropdownField(
+              context: context,
+              value: selectedAnimalType,
+              items: animalTypeLabels,
+              onChanged: onAnimalTypeChanged,
+            ),
+          ),
+          SizedBox(height: screenHeight * _kVerticalFieldSpacingFactor),
+          _buildLabeledInput(
+            context: context,
+            label: 'Breed',
+            child: _buildDropdownField(
+              context: context,
+              value: breedController.text,
+              items: breedOptions,
+              onChanged: (value) {
+                if (value != null) {
+                  breedController.text = value;
+                }
+              },
+            ),
+          ),
+          SizedBox(height: screenHeight * _kVerticalFieldSpacingFactor),
+          _buildLabeledInput(
+            context: context,
+            label: 'Date of Birth',
+            child: TextFormField(
+              controller: dateOfBirthController,
+              readOnly: true,
+              onTap: onDateOfBirthTap,
+              style: _inputTextStyle(context),
+              decoration: _inputDecoration(
+                hintText: 'Select date of birth',
+                suffixIcon: IconButton(
+                  onPressed: onDateOfBirthTap,
+                  icon: const Icon(Icons.calendar_today_rounded),
+                  splashRadius: 18,
+                ),
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Date of birth is required';
+                }
+                return null;
+              },
+            ),
+          ),
+          SizedBox(height: screenHeight * _kVerticalFieldSpacingFactor),
+          _buildLabeledInput(
+            context: context,
+            label: 'Weight',
+            child: TextFormField(
+              style: _inputTextStyle(context),
+              controller: weightController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: _inputDecoration(
+                suffixText: 'Kg',
+                hintText: 'Enter weight',
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Weight is required';
+                }
+                final weight = double.tryParse(
+                  value.replaceAll(RegExp(r'[^0-9\.]'), ''),
+                );
+                if (weight == null || weight <= 0) {
+                  return 'Enter a valid weight';
+                }
+                return null;
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  TextStyle? _inputTextStyle(BuildContext context) {
+    return Theme.of(context).textTheme.bodySmall?.copyWith(
+      fontWeight: FontWeight.w500,
+      color: AppTheme.textBlackColor,
+    );
+  }
+
+  Widget _buildLabeledInput({
+    required BuildContext context,
+    required String label,
+    required Widget child,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: _fieldLabelStyle(context)),
+        SizedBox(height: screenWidth * _kLabelSpacingFactor),
+        child,
+      ],
+    );
+  }
+
+  TextStyle? _fieldLabelStyle(BuildContext context) {
+    return Theme.of(context).textTheme.bodySmall?.copyWith(
+      fontSize: 12,
+      color: AppTheme.textBlackColor.withOpacity(0.59),
+      fontWeight: FontWeight.w400,
+    );
+  }
+
+  Widget _buildDropdownField({
+    required BuildContext context,
+    required String value,
+    required List<String> items,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.03,
+        vertical: screenHeight * 0.002,
+      ),
+      decoration: BoxDecoration(
+        color: AppTheme.backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.black54, width: 1),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w500,
+            color: AppTheme.textBlackColor,
+          ),
+          value: items.contains(value) ? value : items.first,
+          isExpanded: true,
+          isDense: true,
+          dropdownColor: AppTheme.backgroundColor,
+          borderRadius: BorderRadius.circular(12),
+          icon: Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: screenWidth * 0.045,
+          ),
+          items: items
+              .map(
+                (item) => DropdownMenuItem<String>(value: item, child: Text(item)),
+              )
+              .toList(),
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _inputDecoration({
+    String? suffixText,
+    Widget? suffixIcon,
+    String? hintText,
+  }) {
+    return InputDecoration(
+      hintText: hintText,
+      suffixText: suffixText,
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: AppTheme.backgroundColor,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: AppTheme.textBlackColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: AppTheme.textBlackColor),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: AppTheme.primaryColor, width: 1.2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Colors.red, width: 1),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Colors.red, width: 1.2),
+      ),
+      errorStyle: const TextStyle(height: 0.8, fontSize: 11),
+    );
+  }
+}

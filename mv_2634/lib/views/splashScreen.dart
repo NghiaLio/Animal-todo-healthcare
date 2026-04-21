@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:mv_2634/core/constant/assets_path.dart';
-import 'package:mv_2634/core/theme/theme.dart';
-import 'package:mv_2634/views/mainApp.dart';
+import '../core/constant/assets_path.dart';
+import '../core/theme/theme.dart';
+import 'mainApp.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

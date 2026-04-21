@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mv_2634/core/theme/theme.dart';
+import '../../core/theme/theme.dart';
 
 class DayItem {
   final String label;

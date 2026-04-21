@@ -1,13 +1,13 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:mv_2634/core/theme/theme.dart';
-import 'package:mv_2634/views/movieScreen.dart';
+import '../core/theme/theme.dart';
+import 'movieScreen.dart';
 import '../core/utils/notificationService.dart';
-import 'home/homeScreen.dart';
-import 'Todo/todoScreen.dart';
-import 'chatBotScreen.dart';
-import 'Notifications/notificationsScreen.dart';
+import '../features/home/views/homeScreen.dart';
+import '../features/todo/views/todoScreen.dart';
+import '../features/chatbot/views/chatBotScreen.dart';
+import '../features/notifications/views/notificationsScreen.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});

@@ -1,4 +1,4 @@
-import 'package:mv_2634/models/animalsModels.dart';
+import '../../features/home/models/animalsModels.dart';
 
 const List<String> animalTypeLabels = [
   'Cat',

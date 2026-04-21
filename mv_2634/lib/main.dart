@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'views/splashScreen.dart';
-import 'views/home/homeScreen.dart';
+import 'features/home/views/homeScreen.dart';
 
 import 'core/theme/theme.dart';
 import 'core/utils/notificationService.dart';
-import 'bloc/home/homeBloc.dart';
-import 'bloc/todo_schedule/todo_schedule_bloc.dart';
-import 'bloc/notifications/notification_bloc.dart';
-import 'bloc/notifications/notification_event.dart';
-import 'data/repository/notifications/notification_repository_impl.dart';
+import 'features/home/bloc/homeBloc.dart';
+import 'features/todo/bloc/todo_schedule_bloc.dart';
+import 'features/notifications/bloc/notification_bloc.dart';
+import 'features/notifications/bloc/notification_event.dart';
+import 'features/notifications/data/notification_repository_impl.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
