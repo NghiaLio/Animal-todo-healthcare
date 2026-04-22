@@ -15,7 +15,7 @@ import 'features/notifications/data/notification_repository_impl.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await dotenv.load(fileName: ".env");  
+  await dotenv.load(fileName: ".env");
   await NotificationService.instance.initialize();
   runApp(const MyApp());
 }

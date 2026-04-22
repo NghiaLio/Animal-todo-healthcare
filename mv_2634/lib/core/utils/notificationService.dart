@@ -16,15 +16,7 @@ class Time {
   const Time(this.hour, [this.minute = 0, this.second = 0]);
 }
 
-enum Day {
-  monday,
-  tuesday,
-  wednesday,
-  thursday,
-  friday,
-  saturday,
-  sunday,
-}
+enum Day { monday, tuesday, wednesday, thursday, friday, saturday, sunday }
 
 class NotificationService {
   NotificationService._internal();
@@ -32,6 +24,7 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
+  Future<bool>? _permissionRequestInFlight;
 
   // Default Android notification channel
   static const String _channelId = 'pet_manager_channel';
@@ -62,10 +55,10 @@ class NotificationService {
     // iOS / macOS setup
     const DarwinInitializationSettings darwinSettings =
         DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
-    );
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        );
 
     const InitializationSettings initSettings = InitializationSettings(
       android: androidSettings,
@@ -97,7 +90,8 @@ class NotificationService {
 
     await _plugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.createNotificationChannel(channel);
   }
 
@@ -106,10 +100,27 @@ class NotificationService {
   /// Request notification permission on all platforms.
   /// Returns true if granted.
   Future<bool> requestPermission() async {
+    // `permission_handler` only supports one active permission request.
+    // Reuse the same future when multiple callers request at the same time.
+    final inFlight = _permissionRequestInFlight;
+    if (inFlight != null) {
+      return inFlight;
+    }
+
+    final requestFuture = _requestPermissionInternal();
+    _permissionRequestInFlight = requestFuture;
+
+    return requestFuture.whenComplete(() {
+      _permissionRequestInFlight = null;
+    });
+  }
+
+  Future<bool> _requestPermissionInternal() async {
     if (Platform.isIOS || Platform.isMacOS) {
       final bool? granted = await _plugin
           .resolvePlatformSpecificImplementation<
-              IOSFlutterLocalNotificationsPlugin>()
+            IOSFlutterLocalNotificationsPlugin
+          >()
           ?.requestPermissions(alert: true, badge: true, sound: true);
       return granted ?? false;
     }
@@ -322,6 +333,8 @@ void _onNotificationTap(NotificationResponse response) {
 void _onBackgroundNotificationTap(NotificationResponse response) {
   // Handle tap on notification (background / terminated)
   if (kDebugMode) {
-    print('[NotificationService] Background notification tapped: ${response.payload}');
+    print(
+      '[NotificationService] Background notification tapped: ${response.payload}',
+    );
   }
 }

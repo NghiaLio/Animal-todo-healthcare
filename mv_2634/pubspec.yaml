@@ -50,6 +50,13 @@ dependencies:
   flutter_dotenv: ^6.0.0
   http: ^1.6.0
   google_generative_ai: ^0.4.7
+  cached_network_image: ^3.4.1
+  shimmer: ^3.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
+  url_launcher: ^6.3.2
+  in_app_review: ^2.0.11
+  share_plus: ^13.1.0
 
 dev_dependencies:
   flutter_test:
@@ -61,11 +68,19 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  mocktail: ^1.0.5
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
-
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/Icon.jpg"
 # The following section is specific to Flutter packages.
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets\icons\Icon.jpg
+  fullscreen: true
 flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

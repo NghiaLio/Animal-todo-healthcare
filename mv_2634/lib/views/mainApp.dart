@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import '../core/theme/theme.dart';
-import 'movieScreen.dart';
+import '../features/movies/views/movieScreen.dart';
 import '../core/utils/notificationService.dart';
 import '../features/home/views/homeScreen.dart';
 import '../features/todo/views/todoScreen.dart';

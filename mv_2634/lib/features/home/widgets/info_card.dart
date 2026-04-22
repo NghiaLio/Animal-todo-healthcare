@@ -16,7 +16,7 @@ import '../../todo/models/animalsTodoTask.dart';
 enum InfoCardType { profile, healthStatus }
 
 class InfoCard extends StatelessWidget {
-  const InfoCard({
+  const InfoCard({super.key, 
     required this.screenWidth,
     required this.screenHeight,
     required this.type,
@@ -244,7 +244,7 @@ class _ProfileInfoList extends StatelessWidget {
 }
 
 class ProfileInfoRow extends StatelessWidget {
-  const ProfileInfoRow({
+  const ProfileInfoRow({super.key, 
     required this.label,
     required this.value,
     required this.icon,

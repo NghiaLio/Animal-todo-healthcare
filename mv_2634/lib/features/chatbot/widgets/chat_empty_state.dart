@@ -66,7 +66,7 @@ class SuggestionChip extends StatelessWidget {
   final String label;
   final void Function(String) onTap;
 
-  const SuggestionChip({required this.label, required this.onTap});
+  const SuggestionChip({super.key, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

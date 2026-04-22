@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mv_2634/widgets/common/app_top_bar.dart';
 import '../../../core/constant/assets_path.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/animal_type_utils.dart';
+import '../../settings/settingScreen.dart';
 import 'add_new_pet_screen.dart';
 import '../../../widgets/common/weakDayPicker.dart';
-import '../../../core/utils/notificationService.dart';
 import '../bloc/homeBloc.dart';
 import '../bloc/homeEvent.dart';
 import '../bloc/homeState.dart';
@@ -28,11 +29,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _selectedDay = _normalizeDay(DateTime.now());
     context.read<HomeBloc>().add(LoadAnimalsEvent(selectedDay: _selectedDay));
-    _initNotifications();
-  }
-
-  Future<void> _initNotifications() async {
-    await NotificationService.instance.requestPermission();
   }
 
   @override
@@ -44,7 +40,23 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: AppTheme.backgroundColor,
       body: Column(
         children: [
-          Container(height: screenHeight * 0.1, color: AppTheme.primaryColor),
+          AppTopBar(
+            title: '',
+            leadingSlotFactor: 0,
+            action: IconButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SettingScreen()),
+                );
+              },
+              icon: Icon(
+                Icons.settings,
+                size: 30,
+                color: AppTheme.textWhiteColor,
+              ),
+            ),
+            actionSlotFactor: 0.1,
+          ),
           SingleChildScrollView(
             child: Column(
               children: [

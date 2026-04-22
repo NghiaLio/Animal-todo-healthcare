@@ -60,6 +60,8 @@ class ChatBubble extends StatelessWidget {
 }
 
 class BotAvatar extends StatelessWidget {
+  const BotAvatar({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -73,6 +75,8 @@ class BotAvatar extends StatelessWidget {
 }
 
 class UserAvatar extends StatelessWidget {
+  const UserAvatar({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Container(

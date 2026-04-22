@@ -46,7 +46,7 @@ class InlineSuggestions extends StatelessWidget {
   final List<String> suggestions;
   final void Function(String) onTap;
 
-  const InlineSuggestions({required this.suggestions, required this.onTap});
+  const InlineSuggestions({super.key, required this.suggestions, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +56,7 @@ class InlineSuggestions extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         itemCount: suggestions.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () => onTap(suggestions[index]),
@@ -91,7 +91,7 @@ class InputRow extends StatelessWidget {
   final TextEditingController controller;
   final void Function(String) onSend;
 
-  const InputRow({required this.controller, required this.onSend});
+  const InputRow({super.key, required this.controller, required this.onSend});
 
   @override
   Widget build(BuildContext context) {
