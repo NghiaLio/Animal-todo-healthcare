@@ -24,8 +24,8 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   static const List<IconData> _icons = [
     Icons.home_rounded,
     Icons.checklist_rounded,
-    Icons.movie_rounded,
-    Icons.chat_bubble,
+    Icons.movie_sharp,
+    Icons.smart_toy,
     Icons.notifications,
   ];
 

@@ -362,7 +362,8 @@ class _HealthStatusList extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
-        children: visibleTasks
+        children:  (visibleTasks.isNotEmpty) ?
+            visibleTasks
             .map(
               (status) => _HealthStatusItem(
                 status: status.title,
@@ -370,7 +371,20 @@ class _HealthStatusList extends StatelessWidget {
                 screenHeight: screenHeight,
               ),
             )
-            .toList(),
+            .toList()
+            
+          : [
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: Text(
+                  'No health issues detected',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w400,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ],
       ),
     );
   }

@@ -11,9 +11,9 @@ class ChatHeader extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
 
     return Container(
-      height: height * 0.12 - 3,
+      height: height * 0.13,
       width: width,
-      padding: EdgeInsets.only(top: height * 0.04),
+      padding: EdgeInsets.only(top: height * 0.06),
       decoration: const BoxDecoration(color: AppTheme.primaryColor),
       child: Center(
         child: Image.asset(

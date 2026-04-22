@@ -11,8 +11,10 @@ class GeneralInformationForm extends StatelessWidget {
   final TextEditingController dateOfBirthController;
   final String selectedSex;
   final String selectedAnimalType;
+  final String selectedBreed;
   final ValueChanged<String?> onSexChanged;
   final ValueChanged<String?> onAnimalTypeChanged;
+  final ValueChanged<String?> onBreedChanged;
   final VoidCallback onDateOfBirthTap;
   final double screenWidth;
   final double screenHeight;
@@ -25,8 +27,10 @@ class GeneralInformationForm extends StatelessWidget {
     required this.dateOfBirthController,
     required this.selectedSex,
     required this.selectedAnimalType,
+    required this.selectedBreed,
     required this.onSexChanged,
     required this.onAnimalTypeChanged,
+    required this.onBreedChanged,
     required this.onDateOfBirthTap,
     required this.screenWidth,
     required this.screenHeight,
@@ -85,13 +89,9 @@ class GeneralInformationForm extends StatelessWidget {
             label: 'Breed',
             child: _buildDropdownField(
               context: context,
-              value: breedController.text,
+              value: selectedBreed,
               items: breedOptions,
-              onChanged: (value) {
-                if (value != null) {
-                  breedController.text = value;
-                }
-              },
+              onChanged: onBreedChanged,
             ),
           ),
           SizedBox(height: screenHeight * _kVerticalFieldSpacingFactor),
@@ -108,7 +108,7 @@ class GeneralInformationForm extends StatelessWidget {
                 suffixIcon: IconButton(
                   onPressed: onDateOfBirthTap,
                   icon: const Icon(Icons.calendar_today_rounded),
-                  splashRadius: 18,
+                  splashRadius: 16,
                 ),
               ),
               validator: (value) {
@@ -190,7 +190,7 @@ class GeneralInformationForm extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: screenWidth * 0.03,
-        vertical: screenHeight * 0.002,
+        vertical: screenHeight * 0.004,
       ),
       decoration: BoxDecoration(
         color: AppTheme.backgroundColor,
@@ -235,7 +235,7 @@ class GeneralInformationForm extends StatelessWidget {
       filled: true,
       fillColor: AppTheme.backgroundColor,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: AppTheme.textBlackColor),

@@ -3,6 +3,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mv_2634/widgets/common/custom_snackbar.dart';
+import 'package:share_plus/share_plus.dart';
 import '../widgets/info_row_widget.dart';
 import '../widgets/set_time_card_widget.dart';
 import 'todoScreen.dart';
@@ -140,6 +142,50 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     Navigator.pop(context);
   }
 
+  bool _validateInformation(BuildContext context) {
+    // Validate title
+    if (_titleController.text.trim().isEmpty) {
+      CustomSnackbar.show(context: context, message: 'Please enter a task title', isSuccess: false, duration: const Duration(seconds: 1));
+      return false;
+    }
+
+    // Validate owner
+    if (_ownerController.text.trim().isEmpty) {
+      CustomSnackbar.show(context: context, message: 'Please enter an owner/doctor name', isSuccess: false, duration: const Duration(seconds: 1));
+      return false;
+    }
+
+    // Validate location
+    if (_locationController.text.trim().isEmpty) {
+      CustomSnackbar.show(context: context, message: 'Please enter a location', isSuccess: false, duration: const Duration(seconds: 1));
+      return false;
+    }
+
+    // Validate time - end time must be after start time
+    String startTime24 = _formatTo24h(_startHour, _startMinute, _isStartAm);
+    String endTime24 = _formatTo24h(_endHour, _endMinute, _isEndAm);
+    
+    if (startTime24.compareTo(endTime24) >= 0) {
+      CustomSnackbar.show(context: context, message: 'End time must be after start time', isSuccess: false, duration: const Duration(seconds: 1));
+      return false;
+    }
+    
+    return true;
+  }
+
+  void _shareTask(BuildContext context) async{
+    try {
+      await Share.share(
+        'Check out this task in my Pet Manager App:\n\n${widget.task?.title}',
+        subject: 'Pet Manager App',
+      );
+    } catch (e) {
+      if (context.mounted) {
+        CustomSnackbar.show(context: context, message: 'Error sharing task: $e', isSuccess: false, duration: const Duration(seconds: 2));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -198,7 +244,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 if (_currentType == TypeScreenTodo.details) ...[
                   AppActionButton(
                     label: 'Share',
-                    onTap: () {},
+                    onTap: () {
+                      _shareTask(context);
+                    },
                     width: screenWidth * 0.4,
                     backgroundColor: AppTheme.backgroundButtonColor,
                   ),
@@ -215,7 +263,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ] else ...[
                   AppActionButton(
                     label: 'Save',
-                    onTap: _handleSave,
+                    onTap: () {
+                      final isValid = _validateInformation(context);
+                      if (isValid) {
+                        _handleSave();
+                      }
+                    },
                     width: screenWidth * 0.85,
                     backgroundColor: AppTheme.backgroundButtonColor,
                   ),

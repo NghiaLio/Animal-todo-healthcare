@@ -35,15 +35,15 @@ class NotificationService {
   /// Initialize the service. Call this once in main() before runApp().
   Future<void> initialize() async {
     tz.initializeTimeZones();
-    final String timeZoneName = DateTime.now().timeZoneName;
     try {
-      tz.setLocalLocation(tz.getLocation(timeZoneName));
+      // Set timezone to New York, US
+      tz.setLocalLocation(tz.getLocation('America/New_York'));
     } catch (_) {
-      // Fallback in case the platform timezone name is not an IANA zone.
+      // Fallback in case timezone lookup fails
       tz.setLocalLocation(tz.UTC);
       if (kDebugMode) {
         print(
-          '[NotificationService] Unsupported timezone "$timeZoneName", using UTC.',
+          '[NotificationService] Failed to set New York timezone, using UTC.',
         );
       }
     }

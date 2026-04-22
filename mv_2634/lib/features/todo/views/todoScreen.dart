@@ -121,7 +121,7 @@ class _TodoScreenState extends State<TodoScreen> {
         !_isDeleteMode
             ? AppActionButton(
                 label: 'Add',
-                width: screenWidth * 0.35 - 10,
+                width: screenWidth * 0.35,
                 icon: Icons.add_circle_outline,
                 iconSize: 30,
                 iconPosition: AppActionButtonIconPosition.leading,

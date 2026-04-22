@@ -33,6 +33,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           isLoading: true,
           errorMessage: null,
           selectedDay: event.selectedDay,
+          clearSuccessMessage: true,
         ),
       );
       final animals = await animalRepository.fetchAnimals(
@@ -50,6 +51,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         state.copyWith(
           isLoading: false,
           errorMessage: 'Failed to load animals: $e',
+          clearSuccessMessage: true,
         ),
       );
     }
@@ -60,7 +62,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
   ) async {
     try {
-      emit(state.copyWith(isLoading: true, errorMessage: null));
+      emit(state.copyWith(isLoading: true, errorMessage: null, clearSuccessMessage: true));
       await animalRepository.insertAnimal(event.animal);
       final animals = await animalRepository.fetchAnimals(
         selectedDay: state.selectedDay,
@@ -77,6 +79,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         state.copyWith(
           isLoading: false,
           errorMessage: 'Failed to save animal: $e',
+          clearSuccessMessage: true,
         ),
       );
     }
@@ -87,7 +90,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
   ) async {
     try {
-      emit(state.copyWith(isLoading: true, errorMessage: null));
+      emit(state.copyWith(isLoading: true, errorMessage: null, clearSuccessMessage: true));
       await animalRepository.updateAnimal(event.animal);
       final animals = await animalRepository.fetchAnimals(
         selectedDay: state.selectedDay,
@@ -104,6 +107,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         state.copyWith(
           isLoading: false,
           errorMessage: 'Failed to update animal: $e',
+          clearSuccessMessage: true,
         ),
       );
     }

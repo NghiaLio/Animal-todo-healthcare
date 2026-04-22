@@ -61,13 +61,23 @@ class _AddNotificationsState extends State<AddNotifications> {
     super.dispose();
   }
 
-  void _onSave(BuildContext context) {
-    if (_titleController.text.isEmpty) {
+  bool _validateInformation(BuildContext context) {
+    // Validate title
+    if (_titleController.text.trim().isEmpty) {
       CustomSnackbar.show(
         context: context,
         message: 'Please enter a title',
         isSuccess: false,
+        duration: const Duration(seconds: 1),
       );
+      return false;
+    }
+
+    return true;
+  }
+
+  void _onSave(BuildContext context) {
+    if (!_validateInformation(context)) {
       return;
     }
 

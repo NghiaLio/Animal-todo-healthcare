@@ -50,6 +50,7 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
   late final TextEditingController _dateOfBirthController;
   late String _selectedSex;
   late String _selectedAnimalType;
+  late String _selectedBreed;
   String? _selectedImagePath;
 
 
@@ -69,6 +70,7 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
     );
     _selectedSex = pet?.sex ?? 'Female';
     _selectedAnimalType = pet != null ? animalTypeLabel(pet.type) : 'Cat';
+    _selectedBreed = pet?.breed ?? 'British';
   }
 
   @override
@@ -93,7 +95,14 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
             message: state.successMessage!,
             isSuccess: true,
           );
-          Navigator.of(context).pop();
+          // If updating a pet, pop twice to return to HomeScreen (exit ProfileDetailScreen and AddNewPetScreen)
+          // If adding a new pet, pop once to return to HomeScreen (exit AddNewPetScreen only)
+          if (widget.initialPet != null) {
+            Navigator.of(context).pop();
+            Navigator.of(context).pop();
+          } else {
+            Navigator.of(context).pop();
+          }
         }
         if (state.errorMessage != null) {
           CustomSnackbar.show(
@@ -158,6 +167,7 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
                                         dateOfBirthController: _dateOfBirthController,
                                         selectedSex: _selectedSex,
                                         selectedAnimalType: _selectedAnimalType,
+                                        selectedBreed: _selectedBreed,
                                         onSexChanged: (value) {
                                           if (value != null) {
                                             setState(() => _selectedSex = value);
@@ -166,6 +176,12 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
                                         onAnimalTypeChanged: (value) {
                                           if (value != null) {
                                             setState(() => _selectedAnimalType = value);
+                                          }
+                                        },
+                                        onBreedChanged: (value) {
+                                          if (value != null) {
+                                            setState(() => _selectedBreed = value);
+                                            _breedController.text = value;
                                           }
                                         },
                                         onDateOfBirthTap: _showDateOfBirthPicker,

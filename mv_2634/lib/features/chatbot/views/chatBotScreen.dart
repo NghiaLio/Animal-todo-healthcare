@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mv_2634/widgets/common/custom_snackbar.dart';
 
+import '../../../core/theme/theme.dart';
 import '../bloc/chat_bloc.dart';
 import '../bloc/chat_event.dart';
 import '../bloc/chat_state.dart';
@@ -74,18 +76,13 @@ class _ChatBotViewState extends State<_ChatBotView> {
     return BlocConsumer<ChatBloc, ChatState>(
       listener: (context, state) {
         if (state.errorMessage != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage!),
-              backgroundColor: Colors.red,
-            ),
-          );
+          CustomSnackbar.show(context:context,message:  state.errorMessage!, isSuccess: false);
         }
         _scrollToBottom();
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF7F4F0),
+          backgroundColor: AppTheme.backgroundColor,
           body: GestureDetector(
             onTap: () => FocusScope.of(context).unfocus(),
             behavior: HitTestBehavior.opaque,

@@ -34,13 +34,15 @@ class HomeState extends Equatable {
     String? errorMessage,
     String? successMessage,
     bool? deletedState,
+    bool clearSuccessMessage = false,
+    bool clearErrorMessage = false,
   }) {
     return HomeState(
       animals: animals ?? this.animals,
       selectedDay: selectedDay ?? this.selectedDay,
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: errorMessage ?? this.errorMessage,
-      successMessage: successMessage ?? this.successMessage,
+      errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+      successMessage: clearSuccessMessage ? null : (successMessage ?? this.successMessage),
       deletedState: deletedState ?? this.deletedState,
     );
   }

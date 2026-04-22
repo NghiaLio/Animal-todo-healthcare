@@ -76,7 +76,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
       await repository.insertMessage(botMsg);
       final finalMessages = List<ChatMessage>.from(state.messages)
-        ..add(userMsg)
         ..add(botMsg);
 
       emit(state.copyWith(messages: finalMessages, isTyping: false));
@@ -89,7 +88,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
       await repository.insertMessage(errorMsg);
       final finalMessages = List<ChatMessage>.from(state.messages)
-        ..add(userMsg)
         ..add(errorMsg);
 
       emit(state.copyWith(messages: finalMessages, isTyping: false));
@@ -120,7 +118,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           "parts": [
             {
               "text":
-                  "You are a helpful and knowledgeable pet care AI assistant. Answer pet-related questions concisely and friendly. Use Vietnamese if the user asks in Vietnamese.",
+                  "You are a helpful and knowledgeable pet care AI assistant. Answer pet-related questions concisely and friendly.",
             },
           ],
         },
@@ -136,7 +134,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           return parts[0]['text'] ?? '';
         }
       }
-      return "Xin lỗi, tôi không thể xử lý câu trả lời này. Dữ liệu trả về bị rỗng.";
+      return "Sorry, I couldn't understand the response.";
     } else {
       throw Exception('API Error ${response.statusCode}: ${response.body}');
     }

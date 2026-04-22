@@ -75,12 +75,16 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icons/Icon.jpg"
+  image_path: "assets/icon/icon.png"
 # The following section is specific to Flutter packages.
+
 flutter_native_splash:
   color: "#FFFFFF"
-  image: assets\icons\Icon.jpg
-  fullscreen: true
+  image: assets/icon/0x5.png
+  android: true
+  ios: true
+
+
 flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
