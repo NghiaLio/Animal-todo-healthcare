@@ -37,7 +37,7 @@ class GeneralInformationForm extends StatelessWidget {
     required this.screenHeight,
   });
 
-  static const _kVerticalFieldSpacingFactor = 0.01;
+  static const _kVerticalFieldSpacingFactor = 0.007;
   static const _kLabelSpacingFactor = 0.012;
 
   @override
@@ -52,6 +52,7 @@ class GeneralInformationForm extends StatelessWidget {
             child: TextFormField(
               controller: nameController,
               textCapitalization: TextCapitalization.words,
+              textAlignVertical: TextAlignVertical.center,
               decoration: _inputDecoration(
                 hintText: 'Enter pet name',
                 context: context,
@@ -106,13 +107,13 @@ class GeneralInformationForm extends StatelessWidget {
               controller: dateOfBirthController,
               readOnly: true,
               onTap: onDateOfBirthTap,
+              textAlignVertical: TextAlignVertical.center,
               style: _inputTextStyle(context),
               decoration: _inputDecoration(
                 hintText: 'Select date of birth',
-                suffixIcon: IconButton(
-                  onPressed: onDateOfBirthTap,
-                  icon: const Icon(Icons.calendar_today_rounded),
-                  splashRadius: 16,
+                suffixIcon: const Padding(
+                  padding: EdgeInsets.only(right: 10),
+                  child: Icon(Icons.calendar_today_rounded),
                 ),
                 context: context,
               ),
@@ -131,6 +132,7 @@ class GeneralInformationForm extends StatelessWidget {
             child: TextFormField(
               style: _inputTextStyle(context),
               controller: weightController,
+              textAlignVertical: TextAlignVertical.center,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
@@ -222,14 +224,22 @@ class GeneralInformationForm extends StatelessWidget {
     String? hintText,
     required BuildContext context,
   }) {
+    final fieldMinHeight = getValueForScreenType<double>(
+      context: context,
+      mobile: 46,
+      tablet: 56,
+    );
+
     return InputDecoration(
       hintText: hintText,
       suffixText: suffixText,
       suffixIcon: suffixIcon,
+      constraints: BoxConstraints(minHeight: fieldMinHeight),
+      suffixIconConstraints: const BoxConstraints(minHeight: 20, minWidth: 20),
       filled: true,
       fillColor: AppTheme.backgroundColor,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: AppTheme.textBlackColor),

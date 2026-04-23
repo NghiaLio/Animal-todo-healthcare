@@ -38,7 +38,7 @@ class AddNewPetScreen extends StatefulWidget {
 }
 
 class _AddNewPetScreenState extends State<AddNewPetScreen> {
-  static const _kVerticalFieldSpacingFactor = 0.01;
+  static const _kVerticalFieldSpacingFactor = 0.006;
 
   final _formKey = GlobalKey<FormState>();
   AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
@@ -236,7 +236,6 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
                     ),
                   ),
                 ),
-                // SizedBox(height: screenHeight * 0.01),
                 Center(
                   child: AppActionButton(
                     label: 'Save',
@@ -253,7 +252,6 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
                     ),
                   ),
                 ),
-                // SizedBox(height: screenHeight * 0.015),
               ],
             ),
           ),
