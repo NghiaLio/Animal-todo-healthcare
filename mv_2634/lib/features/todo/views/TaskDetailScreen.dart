@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mv_2634/widgets/common/custom_snackbar.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import 'package:share_plus/share_plus.dart';
 import '../widgets/info_row_widget.dart';
 import '../widgets/set_time_card_widget.dart';
@@ -35,7 +36,7 @@ class TaskDetailScreen extends StatefulWidget {
 
 class _TaskDetailScreenState extends State<TaskDetailScreen> {
   late TypeScreenTodo _currentType;
-  
+
   // Controllers for InfoRowWidget
   late TextEditingController _titleController;
   late TextEditingController _ownerController;
@@ -52,10 +53,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   void initState() {
     super.initState();
     _currentType = widget.typeScreenTodo;
-    
+
     _titleController = TextEditingController(text: widget.task?.title ?? '');
     _ownerController = TextEditingController(text: widget.task?.owner ?? '');
-    _locationController = TextEditingController(text: widget.task?.location ?? '');
+    _locationController = TextEditingController(
+      text: widget.task?.location ?? '',
+    );
     _selectedDate = widget.selectedDate;
 
     if (widget.task != null) {
@@ -74,13 +77,19 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
         if (h == 0) {
           h = 12;
-        } else if (h > 12) h -= 12;
-        else if (h == 12) am = false;
+        } else if (h > 12)
+          h -= 12;
+        else if (h == 12)
+          am = false;
 
         if (isStart) {
-          _startHour = h; _startMinute = m; _isStartAm = am;
+          _startHour = h;
+          _startMinute = m;
+          _isStartAm = am;
         } else {
-          _endHour = h; _endMinute = m; _isEndAm = am;
+          _endHour = h;
+          _endMinute = m;
+          _isEndAm = am;
         }
       }
     } catch (_) {}
@@ -90,7 +99,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     int h = hour;
     if (isAm && h == 12) {
       h = 0;
-    } else if (!isAm && h < 12) h += 12;
+    } else if (!isAm && h < 12)
+      h += 12;
     return '${h.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
   }
 
@@ -104,9 +114,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   String get _appBarTitle {
     switch (_currentType) {
-      case TypeScreenTodo.details: return 'Task Details';
-      case TypeScreenTodo.edit: return 'Edit Task';
-      case TypeScreenTodo.add: return 'Add Task';
+      case TypeScreenTodo.details:
+        return 'Task Details';
+      case TypeScreenTodo.edit:
+        return 'Edit Task';
+      case TypeScreenTodo.add:
+        return 'Add Task';
     }
   }
 
@@ -120,7 +133,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   ];
 
   void _handleSave() {
-    Color selectedColor = widget.task?.cardColor ?? 
+    Color selectedColor =
+        widget.task?.cardColor ??
         _availableColors[Random().nextInt(_availableColors.length)];
 
     final task = TodoScheduleItem(
@@ -137,7 +151,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (_currentType == TypeScreenTodo.add) {
       context.read<TodoScheduleBloc>().add(AddTodoScheduleEvent(task));
     } else {
-      context.read<TodoScheduleBloc>().add(UpdateTodoScheduleEvent(task, widget.selectedDate.toIso8601String().split('T')[0]));
+      context.read<TodoScheduleBloc>().add(
+        UpdateTodoScheduleEvent(
+          task,
+          widget.selectedDate.toIso8601String().split('T')[0],
+        ),
+      );
     }
     Navigator.pop(context);
   }
@@ -145,35 +164,55 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   bool _validateInformation(BuildContext context) {
     // Validate title
     if (_titleController.text.trim().isEmpty) {
-      CustomSnackbar.show(context: context, message: 'Please enter a task title', isSuccess: false, duration: const Duration(seconds: 1));
+      CustomSnackbar.show(
+        context: context,
+        message: 'Please enter a task title',
+        isSuccess: false,
+        duration: const Duration(seconds: 1),
+      );
       return false;
     }
 
     // Validate owner
     if (_ownerController.text.trim().isEmpty) {
-      CustomSnackbar.show(context: context, message: 'Please enter an owner/doctor name', isSuccess: false, duration: const Duration(seconds: 1));
+      CustomSnackbar.show(
+        context: context,
+        message: 'Please enter an owner/doctor name',
+        isSuccess: false,
+        duration: const Duration(seconds: 1),
+      );
       return false;
     }
 
     // Validate location
     if (_locationController.text.trim().isEmpty) {
-      CustomSnackbar.show(context: context, message: 'Please enter a location', isSuccess: false, duration: const Duration(seconds: 1));
+      CustomSnackbar.show(
+        context: context,
+        message: 'Please enter a location',
+        isSuccess: false,
+        duration: const Duration(seconds: 1),
+      );
       return false;
     }
 
     // Validate time - end time must be after start time
     String startTime24 = _formatTo24h(_startHour, _startMinute, _isStartAm);
     String endTime24 = _formatTo24h(_endHour, _endMinute, _isEndAm);
-    
+
     if (startTime24.compareTo(endTime24) >= 0) {
-      CustomSnackbar.show(context: context, message: 'End time must be after start time', isSuccess: false, duration: const Duration(seconds: 1));
+      CustomSnackbar.show(
+        context: context,
+        message: 'End time must be after start time',
+        isSuccess: false,
+        duration: const Duration(seconds: 1),
+      );
       return false;
     }
-    
+
     return true;
   }
 
-  void _shareTask(BuildContext context) async{
+  void _shareTask(BuildContext context) async {
     try {
       await Share.share(
         'Check out this task in my Pet Manager App:\n\n${widget.task?.title}',
@@ -181,7 +220,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       );
     } catch (e) {
       if (context.mounted) {
-        CustomSnackbar.show(context: context, message: 'Error sharing task: $e', isSuccess: false, duration: const Duration(seconds: 2));
+        CustomSnackbar.show(
+          context: context,
+          message: 'Error sharing task: $e',
+          isSuccess: false,
+          duration: const Duration(seconds: 2),
+        );
       }
     }
   }
@@ -199,7 +243,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               title: _appBarTitle,
               action: null,
               onBackPressed: () => Navigator.of(context).pop(),
-              leadingSlotFactor: 0.09,
+              leadingSlotFactor: getValueForScreenType(
+                context: context,
+                mobile: 0.09,
+                tablet: 0.07,
+              ),
             ),
             const SizedBox(height: 10),
             InfoRowWidget(
@@ -231,10 +279,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               selectedDate: _selectedDate,
               onDateChanged: (date) => setState(() => _selectedDate = date),
               onStartTimeChanged: (h, m, am) {
-                _startHour = h; _startMinute = m; _isStartAm = am;
+                _startHour = h;
+                _startMinute = m;
+                _isStartAm = am;
               },
               onEndTimeChanged: (h, m, am) {
-                _endHour = h; _endMinute = m; _isEndAm = am;
+                _endHour = h;
+                _endMinute = m;
+                _isEndAm = am;
               },
             ),
             const SizedBox(height: 24),

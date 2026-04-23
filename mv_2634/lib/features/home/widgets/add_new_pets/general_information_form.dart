@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/constant/add_new_pet_constants.dart';
 import '../../../../core/theme/theme.dart';
 
@@ -51,7 +52,10 @@ class GeneralInformationForm extends StatelessWidget {
             child: TextFormField(
               controller: nameController,
               textCapitalization: TextCapitalization.words,
-              decoration: _inputDecoration(hintText: 'Enter pet name'),
+              decoration: _inputDecoration(
+                hintText: 'Enter pet name',
+                context: context,
+              ),
               style: _inputTextStyle(context),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -110,6 +114,7 @@ class GeneralInformationForm extends StatelessWidget {
                   icon: const Icon(Icons.calendar_today_rounded),
                   splashRadius: 16,
                 ),
+                context: context,
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -126,10 +131,13 @@ class GeneralInformationForm extends StatelessWidget {
             child: TextFormField(
               style: _inputTextStyle(context),
               controller: weightController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: _inputDecoration(
                 suffixText: 'Kg',
                 hintText: 'Enter weight',
+                context: context,
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -175,7 +183,7 @@ class GeneralInformationForm extends StatelessWidget {
 
   TextStyle? _fieldLabelStyle(BuildContext context) {
     return Theme.of(context).textTheme.bodySmall?.copyWith(
-      fontSize: 12,
+      fontSize: getValueForScreenType(context: context, mobile: 12, tablet: 18),
       color: AppTheme.textBlackColor.withOpacity(0.59),
       fontWeight: FontWeight.w400,
     );
@@ -187,39 +195,24 @@ class GeneralInformationForm extends StatelessWidget {
     required List<String> items,
     required ValueChanged<String?> onChanged,
   }) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: screenWidth * 0.03,
-        vertical: screenHeight * 0.004,
+    return DropdownButtonFormField<String>(
+      decoration: _inputDecoration(context: context),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        fontWeight: FontWeight.w500,
+        color: AppTheme.textBlackColor,
       ),
-      decoration: BoxDecoration(
-        color: AppTheme.backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black54, width: 1),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w500,
-            color: AppTheme.textBlackColor,
-          ),
-          value: items.contains(value) ? value : items.first,
-          isExpanded: true,
-          isDense: true,
-          dropdownColor: AppTheme.backgroundColor,
-          borderRadius: BorderRadius.circular(12),
-          icon: Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: screenWidth * 0.045,
-          ),
-          items: items
-              .map(
-                (item) => DropdownMenuItem<String>(value: item, child: Text(item)),
-              )
-              .toList(),
-          onChanged: onChanged,
-        ),
-      ),
+      value: items.contains(value) ? value : items.first,
+      isExpanded: true,
+      isDense: true,
+      dropdownColor: AppTheme.backgroundColor,
+      borderRadius: BorderRadius.circular(12),
+      icon: Icon(Icons.keyboard_arrow_down_rounded, size: screenWidth * 0.045),
+      items: items
+          .map(
+            (item) => DropdownMenuItem<String>(value: item, child: Text(item)),
+          )
+          .toList(),
+      onChanged: onChanged,
     );
   }
 
@@ -227,6 +220,7 @@ class GeneralInformationForm extends StatelessWidget {
     String? suffixText,
     Widget? suffixIcon,
     String? hintText,
+    required BuildContext context,
   }) {
     return InputDecoration(
       hintText: hintText,
@@ -235,7 +229,7 @@ class GeneralInformationForm extends StatelessWidget {
       filled: true,
       fillColor: AppTheme.backgroundColor,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: AppTheme.textBlackColor),
@@ -256,7 +250,14 @@ class GeneralInformationForm extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: Colors.red, width: 1.2),
       ),
-      errorStyle: const TextStyle(height: 0.8, fontSize: 11),
+      errorStyle: TextStyle(
+        height: 0.8,
+        fontSize: getValueForScreenType(
+          context: context,
+          mobile: 12,
+          tablet: 18,
+        ),
+      ),
     );
   }
 }

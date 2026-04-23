@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:in_app_review/in_app_review.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -19,13 +20,21 @@ class SettingScreen extends StatelessWidget {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        CustomSnackbar.show(context: context, message: 'Could not launch privacy policy.', isSuccess: false);
+        CustomSnackbar.show(
+          context: context,
+          message: 'Could not launch privacy policy.',
+          isSuccess: false,
+        );
       }
     } catch (e) {
-      CustomSnackbar.show(context: context, message: 'Error launching privacy policy.', isSuccess: false);
+      CustomSnackbar.show(
+        context: context,
+        message: 'Error launching privacy policy.',
+        isSuccess: false,
+      );
     }
   }
-  
+
   Future<void> _shareApp(BuildContext context) async {
     try {
       await Share.share(
@@ -46,11 +55,19 @@ class SettingScreen extends StatelessWidget {
       final InAppReview inAppReview = InAppReview.instance;
       if (await inAppReview.isAvailable()) {
         inAppReview.requestReview();
-      }else{
-        CustomSnackbar.show(context: context, message: 'Could not launch rate app.', isSuccess: false);
+      } else {
+        CustomSnackbar.show(
+          context: context,
+          message: 'Could not launch rate app.',
+          isSuccess: false,
+        );
       }
     } catch (e) {
-      CustomSnackbar.show(context: context, message: 'Error rating app.', isSuccess: false);
+      CustomSnackbar.show(
+        context: context,
+        message: 'Error rating app.',
+        isSuccess: false,
+      );
     }
   }
 
@@ -64,6 +81,11 @@ class SettingScreen extends StatelessWidget {
             title: 'Settings',
             backgroundColor: AppTheme.primaryColor,
             titleColor: AppTheme.textWhiteColor,
+            leadingSlotFactor: getValueForScreenType(
+              context: context,
+              mobile: 0.09,
+              tablet: 0.07,
+            ),
           ),
           Expanded(
             child: Padding(
@@ -123,6 +145,11 @@ class _SettingItemState extends State<_SettingItem> {
 
   @override
   Widget build(BuildContext context) {
+    final double controlSize = getValueForScreenType(
+      context: context,
+      mobile: MediaQuery.of(context).size.width * 0.1,
+      tablet: MediaQuery.of(context).size.width * 0.08,
+    );
     return GestureDetector(
       onTapDown: (_) => setState(() => _isPressed = true),
       onTapUp: (_) => setState(() => _isPressed = false),
@@ -149,8 +176,8 @@ class _SettingItemState extends State<_SettingItem> {
             children: [
               // Icon
               Container(
-                width: 50,
-                height: 50,
+                width: controlSize,
+                height: controlSize,
                 decoration: BoxDecoration(
                   color: AppTheme.primaryColor.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(10),
@@ -158,7 +185,11 @@ class _SettingItemState extends State<_SettingItem> {
                 child: Icon(
                   widget.icon,
                   color: AppTheme.primaryColor,
-                  size: 24,
+                  size: getValueForScreenType(
+                    context: context,
+                    mobile: 24,
+                    tablet: 34,
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
@@ -169,7 +200,7 @@ class _SettingItemState extends State<_SettingItem> {
                   children: [
                     Text(
                       widget.title,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppTheme.textWhiteColor,
                         fontWeight: FontWeight.w700,
                       ),
@@ -177,11 +208,13 @@ class _SettingItemState extends State<_SettingItem> {
                     const SizedBox(height: 4),
                     Text(
                       widget.subtitle,
-                      style: const TextStyle(
-                        color: AppTheme.textWhiteColor,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        height: 1.3,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppTheme.textWhiteColor.withOpacity(0.7),
+                        fontSize: getValueForScreenType(
+                          context: context,
+                          mobile: 12,
+                          tablet: 18,
+                        ),
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -194,7 +227,11 @@ class _SettingItemState extends State<_SettingItem> {
               Icon(
                 Icons.arrow_forward_ios_rounded,
                 color: AppTheme.textWhiteColor.withOpacity(0.6),
-                size: 18,
+                size: getValueForScreenType(
+                  context: context,
+                  mobile: 18,
+                  tablet: 24,
+                ),
               ),
             ],
           ),

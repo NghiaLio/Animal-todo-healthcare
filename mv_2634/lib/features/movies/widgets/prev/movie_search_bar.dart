@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/theme/theme.dart';
 
 class MovieSearchBar extends StatefulWidget {
@@ -66,10 +67,59 @@ class _MovieSearchBarState extends State<MovieSearchBar> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final controlSize = (screenWidth * 0.115).clamp(42.0, 50.0);
+    final controlSize = getValueForScreenType(
+      context: context,
+      mobile: (screenWidth * 0.115).clamp(42.0, 50.0),
+      tablet: 56.0,
+    );
+    final inputTextStyle =
+        Theme.of(context).textTheme.bodyMedium?.copyWith(
+          fontSize: getValueForScreenType(
+            context: context,
+            mobile: 14.0,
+            tablet: 20.0,
+          ),
+        ) ??
+        const TextStyle(fontSize: 14);
+    final hintTextStyle =
+        Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: const Color(0xFFAAAAAA),
+          fontSize: getValueForScreenType(
+            context: context,
+            mobile: 14.0,
+            tablet: 18.0,
+          ),
+        ) ??
+        const TextStyle(color: Color(0xFFAAAAAA), fontSize: 14);
+    final iconSize = getValueForScreenType(
+      context: context,
+      mobile: 20.0,
+      tablet: 28.0,
+    );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      padding: EdgeInsets.fromLTRB(
+        getValueForScreenType(
+          context: context,
+          mobile: 12,
+          tablet: 16,
+        ).toDouble(),
+        getValueForScreenType(
+          context: context,
+          mobile: 10,
+          tablet: 12,
+        ).toDouble(),
+        getValueForScreenType(
+          context: context,
+          mobile: 12,
+          tablet: 16,
+        ).toDouble(),
+        getValueForScreenType(
+          context: context,
+          mobile: 4,
+          tablet: 8,
+        ).toDouble(),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -94,35 +144,44 @@ class _MovieSearchBarState extends State<MovieSearchBar> {
                   _debounce?.cancel();
                   _onSubmit(value);
                 },
-                style: const TextStyle(fontSize: 14),
+                style: inputTextStyle,
                 decoration: InputDecoration(
                   hintText: 'Search movies…',
-                  hintStyle: const TextStyle(
-                    color: Color(0xFFAAAAAA),
-                    fontSize: 14,
-                  ),
-                  prefixIcon: const Icon(
+                  hintStyle: hintTextStyle,
+                  prefixIcon: Icon(
                     Icons.search_rounded,
-                    color: Color(0xFFAAAAAA),
-                    size: 20,
+                    color: const Color(0xFFAAAAAA),
+                    size: iconSize,
                   ),
                   suffixIcon: widget.isSearching
                       ? IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
-                            size: 18,
-                            color: Color(0xFF888888),
+                            size: iconSize,
+                            color: const Color(0xFF888888),
                           ),
                           onPressed: _onClear,
                         )
                       : null,
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: getValueForScreenType(
+                      context: context,
+                      mobile: 12.0,
+                      tablet: 14.0,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(
+            width: getValueForScreenType(
+              context: context,
+              mobile: 8.0,
+              tablet: 12.0,
+            ),
+          ),
           _FilterButton(
             isActive: widget.hasActiveFilter,
             onTap: widget.onFilterTap,
@@ -168,7 +227,11 @@ class _FilterButton extends StatelessWidget {
           children: [
             Icon(
               Icons.tune_rounded,
-              size: 22,
+              size: getValueForScreenType(
+                context: context,
+                mobile: 22,
+                tablet: 30,
+              ),
               color: isActive ? Colors.white : const Color(0xFF555555),
             ),
             if (isActive)

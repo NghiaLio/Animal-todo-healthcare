@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/constant/assets_path.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../widgets/common/custom_back_button.dart';
@@ -30,7 +31,11 @@ class AddNewPetAppBar extends StatelessWidget {
           children: [
             CustomBackButton(
               onPressed: () => Navigator.of(context).pop(),
-              size: screenWidth * 0.085,
+              size: getValueForScreenType(
+                context: context,
+                mobile: screenWidth * 0.085,
+                tablet: screenWidth * 0.07,
+              ),
             ),
             Text(
               'Add New Pet',
@@ -39,7 +44,15 @@ class AddNewPetAppBar extends StatelessWidget {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            Image.asset(AssetsPath.image47, width: screenWidth * 0.085),
+            Image.asset(
+              AssetsPath.image47,
+              width: getValueForScreenType(
+                context: context,
+                mobile: screenWidth * 0.085,
+                tablet: screenWidth * 0.07,
+              ),
+              fit: BoxFit.contain,
+            ),
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 
 import '../../../../core/theme/theme.dart';
 
@@ -15,44 +16,66 @@ class MovieDetailTabSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = ['About Movie', 'Cast', 'Similars'];
+    final tabFontSize = getValueForScreenType(
+      context: context,
+      mobile: 14.0,
+      tablet: 21.0,
+    );
+    final spacing = getValueForScreenType(
+      context: context,
+      mobile: 8.0,
+      tablet: 10.0,
+    );
+    final underlineHeight = getValueForScreenType(
+      context: context,
+      mobile: 4.0,
+      tablet: 5.0,
+    );
+    final tabPadding = getValueForScreenType(
+      context: context,
+      mobile: 22.0,
+      tablet: 28.0,
+    );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+      padding: EdgeInsets.fromLTRB(
+        getValueForScreenType(context: context, mobile: 16.0, tablet: 20.0),
+        getValueForScreenType(context: context, mobile: 18.0, tablet: 24.0),
+        getValueForScreenType(context: context, mobile: 16.0, tablet: 20.0),
+        0,
+      ),
       child: Row(
         children: List.generate(tabs.length, (index) {
           final isSelected = selectedTab == index;
+          final tabTextStyle =
+              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontSize: tabFontSize,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected
+                    ? AppTheme.textBlackColor
+                    : AppTheme.backgroundButtonColor,
+              );
 
-          // Calculate text width to match AnimatedContainer width
-          final textStyle = TextStyle(
-            fontSize: 14,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          );
+          // Calculate text width for animated underline
           final textPainter = TextPainter(
-            text: TextSpan(text: tabs[index], style: textStyle),
+            text: TextSpan(text: tabs[index], style: tabTextStyle),
             maxLines: 1,
             textDirection: TextDirection.ltr,
           )..layout();
           final textWidth = textPainter.width;
 
           return Padding(
-            padding: const EdgeInsets.only(right: 22),
+            padding: EdgeInsets.only(right: tabPadding),
             child: GestureDetector(
               onTap: () => onChanged(index),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    tabs[index],
-                    style: textStyle.copyWith(
-                      color: isSelected
-                          ? AppTheme.textBlackColor
-                          : AppTheme.backgroundButtonColor,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  Text(tabs[index], style: tabTextStyle),
+                  SizedBox(height: spacing),
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 220),
-                    height: 4,
+                    height: underlineHeight,
                     width: isSelected ? textWidth : 0,
                     decoration: BoxDecoration(
                       color: AppTheme.backgroundButtonColor,

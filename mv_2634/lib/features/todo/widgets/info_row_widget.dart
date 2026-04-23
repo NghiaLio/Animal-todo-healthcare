@@ -79,10 +79,9 @@ class _InfoRowWidgetState extends State<InfoRowWidget> {
             alignment: Alignment.center,
             child: Text(
               widget.label,
-              style: const TextStyle(
-                color: AppTheme.textBlackColor,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppTheme.textWhiteColor,
                 fontWeight: FontWeight.w600,
-                fontSize: 16,
               ),
             ),
           ),
@@ -93,10 +92,9 @@ class _InfoRowWidgetState extends State<InfoRowWidget> {
               child: isEditable
                   ? TextField(
                       controller: _effectiveController,
-                      style: const TextStyle(
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppTheme.textBlackColor,
                         fontWeight: FontWeight.w600,
-                        fontSize: 16,
                       ),
                       decoration: const InputDecoration(
                         border: InputBorder.none,
@@ -108,10 +106,9 @@ class _InfoRowWidgetState extends State<InfoRowWidget> {
                       padding: const EdgeInsets.symmetric(vertical: 12.0),
                       child: Text(
                         widget.value,
-                        style: const TextStyle(
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: AppTheme.textBlackColor,
                           fontWeight: FontWeight.w600,
-                          fontSize: 16,
                         ),
                       ),
                     ),

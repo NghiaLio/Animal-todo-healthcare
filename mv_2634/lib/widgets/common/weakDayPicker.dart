@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../core/theme/theme.dart';
 
 class DayItem {
@@ -91,7 +92,6 @@ class _DayCell extends StatelessWidget {
   final bool isAcronym;
 
   static const Color _green = AppTheme.primaryColor;
-  static const double _circleSize = 42;
 
   const _DayCell({
     required this.day,
@@ -121,7 +121,11 @@ class _DayCell extends StatelessWidget {
             day.label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: 15,
+              fontSize: getValueForScreenType(
+                context: context,
+                mobile: 15,
+                tablet: 20,
+              ),
               color: isSelected
                   ? AppTheme.textWhiteColor
                   : AppTheme.textBlackColor,
@@ -132,8 +136,16 @@ class _DayCell extends StatelessWidget {
           // Date circle
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: _circleSize,
-            height: _circleSize,
+            width: getValueForScreenType(
+              context: context,
+              mobile: 42,
+              tablet: 52,
+            ),
+            height: getValueForScreenType(
+              context: context,
+              mobile: 42,
+              tablet: 52,
+            ),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isSelected ? _green : AppTheme.backgroundColor,
@@ -150,7 +162,11 @@ class _DayCell extends StatelessWidget {
                   '${day.date.day}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    fontSize: 17,
+                    fontSize: getValueForScreenType(
+                      context: context,
+                      mobile: 17,
+                      tablet: 22,
+                    ),
                     color: isSelected
                         ? AppTheme.textWhiteColor
                         : AppTheme.textBlackColor,

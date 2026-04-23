@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/constant/assets_path.dart';
 import '../../../../core/theme/theme.dart';
 
@@ -35,8 +36,16 @@ class AddNewPetHeader extends StatelessWidget {
             Stack(
               children: [
                 Container(
-                  width: screenWidth * 0.26,
-                  height: screenWidth * 0.26,
+                  width: getValueForScreenType(
+                    context: context,
+                    mobile: screenWidth * 0.26,
+                    tablet: screenWidth * 0.22,
+                  ),
+                  height: getValueForScreenType(
+                    context: context,
+                    mobile: screenWidth * 0.26,
+                    tablet: screenWidth * 0.22,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
@@ -63,17 +72,29 @@ class AddNewPetHeader extends StatelessWidget {
                   child: GestureDetector(
                     onTap: onCameraTap,
                     child: Container(
-                      width: screenWidth * 0.08,
-                      height: screenWidth * 0.08,
+                      width: getValueForScreenType(
+                        context: context,
+                        mobile: screenWidth * 0.08,
+                        tablet: screenWidth * 0.06,
+                      ),
+                      height: getValueForScreenType(
+                        context: context,
+                        mobile: screenWidth * 0.08,
+                        tablet: screenWidth * 0.06,
+                      ),
                       decoration: BoxDecoration(
                         color: AppTheme.backgroundButtonColor,
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 3),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.camera_alt_rounded,
                         color: AppTheme.textWhiteColor,
-                        size: 18,
+                        size: getValueForScreenType(
+                          context: context,
+                          mobile: 18,
+                          tablet: 26,
+                        ),
                       ),
                     ),
                   ),

@@ -11,36 +11,37 @@ class AppTheme {
   static const textBlackColor = Color(0xFF0E0E0E);
   static const textWhiteColor = Colors.white;
 
-  static ThemeData get lightTheme {
-    const textTheme = TextTheme(
+  static ThemeData getTheme(bool isTablet) {
+    final scale = isTablet ? 1.5 : 1.0;
+    final textTheme = TextTheme(
       bodyMedium: TextStyle(
         color: textBlackColor,
-        fontSize: 16,
+        fontSize: 16 * scale,
         fontWeight: FontWeight.w400,
       ),
       bodyLarge: TextStyle(
         color: textBlackColor,
-        fontSize: 20,
+        fontSize: 20 * scale,
         fontWeight: FontWeight.w600,
       ),
       bodySmall: TextStyle(
         color: textBlackColor,
-        fontSize: 14,
+        fontSize: 14 * scale,
         fontWeight: FontWeight.w400,
       ),
       titleMedium: TextStyle(
         color: textBlackColor,
-        fontSize: 24,
+        fontSize: 24 * scale,
         fontWeight: FontWeight.w700,
       ),
       titleLarge: TextStyle(
         color: textBlackColor,
-        fontSize: 30,
+        fontSize: 30 * scale,
         fontWeight: FontWeight.w700,
       ),
       titleSmall: TextStyle(
         color: textBlackColor,
-        fontSize: 16,
+        fontSize: 16 * scale,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -62,14 +63,14 @@ class AppTheme {
         barBackgroundColor: backgroundColor,
         textTheme: CupertinoTextThemeData(primaryColor: textBlackColor),
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: backgroundColor,
         foregroundColor: textBlackColor,
         centerTitle: true,
         elevation: 0,
         titleTextStyle: TextStyle(
           fontFamily: 'Urbanist',
-          fontSize: 20,
+          fontSize: 20 * scale,
           fontWeight: FontWeight.w700,
           color: textBlackColor,
         ),

@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../core/constant/assets_path.dart';
 import '../core/theme/theme.dart';
 import 'mainApp.dart';
@@ -81,7 +82,11 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Widget _buildBodyBanner(double screenWidth, double screenHeight) {
-    double size = screenHeight * 0.4;
+    double size = getValueForScreenType(
+      context: context,
+      mobile: screenHeight * 0.4,
+      tablet: screenHeight * 0.45,
+    );
     return SizedBox(
       child: Stack(
         children: [
@@ -103,6 +108,7 @@ class _SplashScreenState extends State<SplashScreen> {
               AssetsPath.homeBanner,
               width: screenWidth * 0.85 + 15,
               height: screenHeight * 0.6,
+              fit: BoxFit.contain,
             ),
           ),
         ],
@@ -132,7 +138,11 @@ class _SplashScreenState extends State<SplashScreen> {
                 'Let\'s Start!',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.w700,
-                  fontSize: 22,
+                  fontSize: getValueForScreenType(
+                    context: context,
+                    mobile: 22,
+                    tablet: 26,
+                  ),
                 ),
               ),
             ),
@@ -153,7 +163,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget _buildLoadingIndicator() {
     return LoadingAnimationWidget.progressiveDots(
       color: AppTheme.primaryColor,
-      size: 50,
+      size: getValueForScreenType(context: context, mobile: 50, tablet: 70),
     );
   }
 }

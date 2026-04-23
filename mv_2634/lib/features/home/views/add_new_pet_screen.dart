@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
@@ -17,7 +18,6 @@ import '../../../core/utils/animal_type_utils.dart';
 import '../models/animalsModels.dart';
 import '../../../widgets/common/app_action_button.dart';
 import '../../../widgets/common/custom_snackbar.dart';
-
 import '../widgets/add_new_pets/add_new_pet_app_bar.dart';
 import '../widgets/add_new_pets/add_new_pet_header.dart';
 import '../widgets/add_new_pets/general_information_form.dart';
@@ -53,7 +53,6 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
   late String _selectedBreed;
   String? _selectedImagePath;
 
-
   @override
   void initState() {
     super.initState();
@@ -87,6 +86,13 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
+    final horizontalPadding = getValueForScreenType<double>(
+      context: context,
+      mobile: 24.0,
+      tablet: screenWidth * 0.15,
+    );
+
     return BlocListener<HomeBloc, HomeState>(
       listener: (context, state) {
         if (state.successMessage != null) {
@@ -123,8 +129,8 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
                 const AddNewPetAppBar(),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24.0,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: horizontalPadding,
                       vertical: 8.0,
                     ),
                     child: Stack(
@@ -145,7 +151,11 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
                             ),
                             child: Padding(
                               padding: EdgeInsets.only(
-                                top: screenHeight * 0.1 + 5,
+                                top: getValueForScreenType(
+                                  context: context,
+                                  mobile: screenHeight * 0.1 + 5,
+                                  tablet: screenHeight * 0.12 + 5,
+                                ),
                                 left: screenWidth * 0.05,
                                 right: screenWidth * 0.05,
                               ),
@@ -164,32 +174,42 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
                                         nameController: _nameController,
                                         breedController: _breedController,
                                         weightController: _weightController,
-                                        dateOfBirthController: _dateOfBirthController,
+                                        dateOfBirthController:
+                                            _dateOfBirthController,
                                         selectedSex: _selectedSex,
                                         selectedAnimalType: _selectedAnimalType,
                                         selectedBreed: _selectedBreed,
                                         onSexChanged: (value) {
                                           if (value != null) {
-                                            setState(() => _selectedSex = value);
+                                            setState(
+                                              () => _selectedSex = value,
+                                            );
                                           }
                                         },
                                         onAnimalTypeChanged: (value) {
                                           if (value != null) {
-                                            setState(() => _selectedAnimalType = value);
+                                            setState(
+                                              () => _selectedAnimalType = value,
+                                            );
                                           }
                                         },
                                         onBreedChanged: (value) {
                                           if (value != null) {
-                                            setState(() => _selectedBreed = value);
+                                            setState(
+                                              () => _selectedBreed = value,
+                                            );
                                             _breedController.text = value;
                                           }
                                         },
-                                        onDateOfBirthTap: _showDateOfBirthPicker,
+                                        onDateOfBirthTap:
+                                            _showDateOfBirthPicker,
                                         screenWidth: screenWidth,
                                         screenHeight: screenHeight,
                                       ),
                                       SizedBox(
-                                        height: screenHeight * _kVerticalFieldSpacingFactor,
+                                        height:
+                                            screenHeight *
+                                            _kVerticalFieldSpacingFactor,
                                       ),
                                       _buildSectionTitle(
                                         'Health Conditions',
@@ -253,7 +273,11 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
           child: Text(
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontSize: 22,
+              fontSize: getValueForScreenType(
+                context: context,
+                mobile: 22,
+                tablet: 30,
+              ),
               fontWeight: FontWeight.w700,
               color: AppTheme.textBlackColor,
             ),
@@ -275,7 +299,11 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
       context: context,
       builder: (context) {
         return Container(
-          height: 300,
+          height: getValueForScreenType(
+            context: context,
+            mobile: 300,
+            tablet: 450,
+          ),
           decoration: const BoxDecoration(
             color: AppTheme.backgroundColor,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -283,7 +311,11 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
           child: Column(
             children: [
               Container(
-                height: 48,
+                height: getValueForScreenType(
+                  context: context,
+                  mobile: 48,
+                  tablet: 52,
+                ),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   border: Border(
@@ -331,6 +363,7 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
                           ?.copyWith(
                             color: AppTheme.textBlackColor,
                             fontWeight: FontWeight.w600,
+                            fontSize: 24,
                           ),
                     ),
                   ),

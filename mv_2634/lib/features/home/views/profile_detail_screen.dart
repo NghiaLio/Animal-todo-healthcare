@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../core/theme/theme.dart';
 import '../models/animalsModels.dart';
 import '../../../widgets/common/app_top_bar.dart';
@@ -34,6 +35,18 @@ class ProfileDetailScreen extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
+    final horizontalPadding = getValueForScreenType<double>(
+      context: context,
+      mobile: screenWidth * 0.04,
+      tablet: screenWidth * 0.1,
+    );
+
+    final titleFontSize = getValueForScreenType<double>(
+      context: context,
+      mobile: screenWidth * 0.085,
+      tablet: screenWidth * 0.06,
+    );
+
     return Scaffold(
       backgroundColor: AppTheme.secondBackgroundColor,
       body: Column(
@@ -42,16 +55,20 @@ class ProfileDetailScreen extends StatelessWidget {
             title: "${selectedPet.name}'s Profile",
             action: null,
             onBackPressed: () => Navigator.of(context).pop(),
-            leadingSlotFactor: 0.09,
+            leadingSlotFactor: getValueForScreenType(
+              context: context,
+              mobile: 0.09,
+              tablet: 0.07,
+            ),
           ),
           Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  screenWidth * 0.04,
+                  horizontalPadding,
                   screenHeight * 0.02,
-                  screenWidth * 0.04,
+                  horizontalPadding,
                   screenHeight * 0.03,
                 ),
                 child: Column(
@@ -60,7 +77,7 @@ class ProfileDetailScreen extends StatelessWidget {
                       'Pet Information',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontSize: screenWidth * 0.085,
+                        fontSize: titleFontSize,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.textBlackColor,
                       ),
@@ -74,7 +91,7 @@ class ProfileDetailScreen extends StatelessWidget {
                       screenHeight: screenHeight,
                       rowHeightFactor: 0.075,
                       labelWidthFactor: 0.38,
-                      fontSizeFactor: 0.05,
+                      fontSizeFactor: 0.04,
                       iconSizeFactor: 0.07,
                       shadowOffset: const Offset(5, 5),
                       horizontalPaddingFactor: 0.035,
@@ -92,7 +109,7 @@ class ProfileDetailScreen extends StatelessWidget {
                       screenHeight: screenHeight,
                       rowHeightFactor: 0.075,
                       labelWidthFactor: 0.38,
-                      fontSizeFactor: 0.05,
+                      fontSizeFactor: 0.04,
                       iconSizeFactor: 0.07,
                       shadowOffset: const Offset(5, 5),
                       horizontalPaddingFactor: 0.035,
@@ -108,7 +125,7 @@ class ProfileDetailScreen extends StatelessWidget {
                       screenHeight: screenHeight,
                       rowHeightFactor: 0.075,
                       labelWidthFactor: 0.38,
-                      fontSizeFactor: 0.05,
+                      fontSizeFactor: 0.04,
                       iconSizeFactor: 0.07,
                       shadowOffset: const Offset(5, 5),
                       horizontalPaddingFactor: 0.035,
@@ -124,7 +141,7 @@ class ProfileDetailScreen extends StatelessWidget {
                       screenHeight: screenHeight,
                       rowHeightFactor: 0.075,
                       labelWidthFactor: 0.38,
-                      fontSizeFactor: 0.05,
+                      fontSizeFactor: 0.04,
                       iconSizeFactor: 0.07,
                       shadowOffset: const Offset(5, 5),
                       horizontalPaddingFactor: 0.035,
@@ -140,7 +157,7 @@ class ProfileDetailScreen extends StatelessWidget {
                       screenHeight: screenHeight,
                       rowHeightFactor: 0.075,
                       labelWidthFactor: 0.38,
-                      fontSizeFactor: 0.05,
+                      fontSizeFactor: 0.04,
                       iconSizeFactor: 0.07,
                       shadowOffset: const Offset(5, 5),
                       horizontalPaddingFactor: 0.035,
@@ -156,7 +173,7 @@ class ProfileDetailScreen extends StatelessWidget {
                       screenHeight: screenHeight,
                       rowHeightFactor: 0.075,
                       labelWidthFactor: 0.38,
-                      fontSizeFactor: 0.05,
+                      fontSizeFactor: 0.04,
                       iconSizeFactor: 0.07,
                       shadowOffset: const Offset(5, 5),
                       horizontalPaddingFactor: 0.035,
@@ -172,7 +189,7 @@ class ProfileDetailScreen extends StatelessWidget {
                       screenHeight: screenHeight,
                       rowHeightFactor: 0.075,
                       labelWidthFactor: 0.38,
-                      fontSizeFactor: 0.05,
+                      fontSizeFactor: 0.04,
                       iconSizeFactor: 0.07,
                       shadowOffset: const Offset(5, 5),
                       horizontalPaddingFactor: 0.035,
@@ -182,14 +199,22 @@ class ProfileDetailScreen extends StatelessWidget {
                     SizedBox(height: screenHeight * 0.04),
                     AppActionButton(
                       label: 'Edit',
-                      textSize: 24,
-                      iconSize: 24,
+                      textSize: getValueForScreenType(
+                        context: context,
+                        mobile: 24,
+                        tablet: 36,
+                      ),
+                      iconSize: getValueForScreenType(
+                        context: context,
+                        mobile: 24,
+                        tablet: 36,
+                      ),
                       labelSpacing: 10,
                       icon: Icons.handyman_outlined,
                       pinIconToEdge: false,
                       width: screenWidth * 0.4,
                       padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.05,
+                        horizontal: screenWidth * 0.04,
                         vertical: screenHeight * 0.012,
                       ),
                       borderRadius: 50,

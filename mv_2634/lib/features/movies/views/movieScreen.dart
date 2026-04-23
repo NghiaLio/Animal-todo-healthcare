@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../widgets/common/app_top_bar.dart';
@@ -92,9 +93,9 @@ class _MovieViewState extends State<_MovieView>
   }
 
   void _openMovieDetail(int movieId) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => MovieDetailScreen(movieId: movieId)));
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => MovieDetailScreen(movieId: movieId)),
+    );
   }
 
   @override
@@ -406,18 +407,30 @@ class _ActiveFilterChips extends StatelessWidget {
           InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: onClear,
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.close_rounded, size: 14, color: Color(0xFFE53935)),
+                  Icon(
+                    Icons.close_rounded,
+                    size: getValueForScreenType(
+                      context: context,
+                      mobile: 14.0,
+                      tablet: 18.0,
+                    ),
+                    color: Color(0xFFE53935),
+                  ),
                   SizedBox(width: 2),
                   Text(
                     'Clear',
                     style: TextStyle(
                       color: Color(0xFFE53935),
-                      fontSize: 12,
+                      fontSize: getValueForScreenType(
+                        context: context,
+                        mobile: 12.0,
+                        tablet: 18.0,
+                      ),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -451,7 +464,11 @@ class _Chip extends StatelessWidget {
           color: color == const Color(0xFFF5C518)
               ? const Color(0xFFB8860B)
               : color,
-          fontSize: 12,
+          fontSize: getValueForScreenType(
+            context: context,
+            mobile: 12.0,
+            tablet: 18.0,
+          ),
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -500,8 +517,12 @@ class _EmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
+              style: TextStyle(
+                fontSize: getValueForScreenType(
+                  context: context,
+                  mobile: 14.0,
+                  tablet: 18.0,
+                ),
                 color: Color(0xFF888888),
                 height: 1.5,
               ),
@@ -511,7 +532,16 @@ class _EmptyState extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('Retry'),
+                label: Text(
+                  'Retry',
+                  style: TextStyle(
+                    fontSize: getValueForScreenType(
+                      context: context,
+                      mobile: 14.0,
+                      tablet: 18.0,
+                    ),
+                  ),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryColor,
                   foregroundColor: Colors.white,

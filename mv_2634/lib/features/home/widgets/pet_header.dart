@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../widgets/common/app_action_button.dart';
 
@@ -50,7 +51,12 @@ class PetHeader extends StatelessWidget {
                 icon: Icons.add_circle_outline_rounded,
                 // iconPosition: AppActionButtonIconPosition.,
                 pinIconToEdge: false,
-                width: screenWidth * 0.35,
+                width: getValueForScreenType(
+                  context: context,
+                  mobile: screenWidth * 0.35,
+                  tablet: screenWidth * 0.25,
+                ),
+
                 padding: const EdgeInsets.symmetric(
                   horizontal: 6.0,
                   vertical: 6.0,
@@ -60,6 +66,11 @@ class PetHeader extends StatelessWidget {
                 textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: AppTheme.textWhiteColor,
                   fontWeight: FontWeight.w600,
+                ),
+                iconSize: getValueForScreenType(
+                  context: context,
+                  mobile: 18,
+                  tablet: 30,
                 ),
               ),
             ],

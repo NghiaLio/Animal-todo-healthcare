@@ -62,7 +62,7 @@ class HealthConditionsForm extends StatelessWidget {
       filled: true,
       fillColor: AppTheme.backgroundColor,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: AppTheme.textBlackColor),

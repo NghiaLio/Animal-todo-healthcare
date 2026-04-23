@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../core/theme/theme.dart';
 import '../models/animalsModels.dart';
 import 'pet_header.dart';
@@ -34,8 +35,14 @@ class HomeBodyInformation extends StatelessWidget {
         ? animals[selectedPetIndex % animals.length]
         : null;
 
+    final horizontalPadding = getValueForScreenType<double>(
+      context: context,
+      mobile: 16,
+      tablet: 32,
+    );
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 8.0),
       child: Container(
         decoration: BoxDecoration(
           color: AppTheme.secondBackgroundColor,

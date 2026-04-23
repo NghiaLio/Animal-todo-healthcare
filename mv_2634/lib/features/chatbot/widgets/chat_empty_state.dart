@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../core/constant/assets_path.dart';
 import '../../../core/theme/theme.dart';
 
@@ -14,43 +15,96 @@ class ChatEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final horizontalPadding = getValueForScreenType(
+      context: context,
+      mobile: 24.0,
+      tablet: 32.0,
+    );
+    final containerSize = getValueForScreenType(
+      context: context,
+      mobile: 96.0,
+      tablet: 120.0,
+    );
+    final titleFontSize = getValueForScreenType(
+      context: context,
+      mobile: 24.0,
+      tablet: 36.0,
+    );
+    final subtitleFontSize = getValueForScreenType(
+      context: context,
+      mobile: 15.0,
+      tablet: 22.0,
+    );
+    final spacing1 = getValueForScreenType(
+      context: context,
+      mobile: 20.0,
+      tablet: 24.0,
+    );
+    final spacing2 = getValueForScreenType(
+      context: context,
+      mobile: 8.0,
+      tablet: 12.0,
+    );
+    final spacing3 = getValueForScreenType(
+      context: context,
+      mobile: 32.0,
+      tablet: 40.0,
+    );
+    final chipSpacing = getValueForScreenType(
+      context: context,
+      mobile: 10.0,
+      tablet: 12.0,
+    );
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 96,
-            height: 96,
+            width: containerSize,
+            height: containerSize,
             decoration: BoxDecoration(
               color: AppTheme.primaryColor.withOpacity(0.12),
               shape: BoxShape.circle,
             ),
             child: Image.asset(AssetsPath.poster1),
           ),
-          const SizedBox(height: 20),
-          const Text(
+          SizedBox(height: spacing1),
+          Text(
             'Hello! 👋',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textBlackColor,
-            ),
+            style:
+                Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontSize: titleFontSize,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textBlackColor,
+                ) ??
+                TextStyle(
+                  fontSize: titleFontSize,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textBlackColor,
+                ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: spacing2),
           Text(
             'I am your AI pet care assistant.\nAsk me anything!',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 15,
-              color: Colors.grey[600],
-              height: 1.5,
-            ),
+            style:
+                Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontSize: subtitleFontSize,
+                  color: Colors.grey[600],
+                  height: 1.5,
+                ) ??
+                TextStyle(
+                  fontSize: subtitleFontSize,
+                  color: Colors.grey[600],
+                  height: 1.5,
+                ),
           ),
-          const SizedBox(height: 32),
+          SizedBox(height: spacing3),
           Wrap(
-            spacing: 10,
-            runSpacing: 10,
+            spacing: chipSpacing,
+            runSpacing: chipSpacing,
             alignment: WrapAlignment.center,
             children: suggestions
                 .map((s) => SuggestionChip(label: s, onTap: onSuggestionTap))
@@ -70,10 +124,29 @@ class SuggestionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chipFontSize = getValueForScreenType(
+      context: context,
+      mobile: 13.0,
+      tablet: 20.0,
+    );
+    final chipPaddingHorizontal = getValueForScreenType(
+      context: context,
+      mobile: 14.0,
+      tablet: 16.0,
+    );
+    final chipPaddingVertical = getValueForScreenType(
+      context: context,
+      mobile: 10.0,
+      tablet: 12.0,
+    );
+
     return GestureDetector(
       onTap: () => onTap(label),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: chipPaddingHorizontal,
+          vertical: chipPaddingVertical,
+        ),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
@@ -88,11 +161,17 @@ class SuggestionChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: AppTheme.backgroundButtonColor,
-          ),
+          style:
+              Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontSize: chipFontSize,
+                fontWeight: FontWeight.w500,
+                color: AppTheme.backgroundButtonColor,
+              ) ??
+              TextStyle(
+                fontSize: chipFontSize,
+                fontWeight: FontWeight.w500,
+                color: AppTheme.backgroundButtonColor,
+              ),
         ),
       ),
     );

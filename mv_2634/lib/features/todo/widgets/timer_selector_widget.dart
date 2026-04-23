@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:numberpicker/numberpicker.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 
 class TimerSelectorWidget extends StatelessWidget {
   final int currentHour;
@@ -23,6 +24,32 @@ class TimerSelectorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pickerItemHeight = getValueForScreenType(
+      context: context,
+      mobile: 80.0,
+      tablet: 120.0,
+    );
+    final pickerItemWidth = getValueForScreenType(
+      context: context,
+      mobile: 70.0,
+      tablet: 100.0,
+    );
+    final pickerContainerHeight = getValueForScreenType(
+      context: context,
+      mobile: MediaQuery.of(context).size.height * 0.1,
+      tablet: MediaQuery.of(context).size.height * 0.12,
+    );
+    final pickerContainerWidth = getValueForScreenType(
+      context: context,
+      mobile: MediaQuery.of(context).size.width * 0.2,
+      tablet: MediaQuery.of(context).size.width * 0.22,
+    );
+    final textSize = getValueForScreenType(
+      context: context,
+      mobile: 48.0,
+      tablet: 64.0,
+    );
+
     return IgnorePointer(
       ignoring: !isEditable,
       child: Opacity(
@@ -35,9 +62,13 @@ class TimerSelectorWidget extends StatelessWidget {
             Column(
               children: [
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_drop_up,
-                    size: 40,
+                    size: getValueForScreenType(
+                      context: context,
+                      mobile: 40,
+                      tablet: 56,
+                    ),
                     color: Colors.black,
                   ),
                   padding: EdgeInsets.zero,
@@ -54,8 +85,8 @@ class TimerSelectorWidget extends StatelessWidget {
                       : null,
                 ),
                 Container(
-                  width: MediaQuery.of(context).size.width * 0.2,
-                  height: MediaQuery.of(context).size.height * 0.1,
+                  width: pickerContainerWidth,
+                  height: pickerContainerHeight,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8),
@@ -66,15 +97,15 @@ class TimerSelectorWidget extends StatelessWidget {
                     minValue: 1,
                     maxValue: 12,
                     itemCount: 1,
-                    itemWidth: 70,
-                    itemHeight: 80,
-                    textStyle: const TextStyle(
-                      fontSize: 48,
+                    itemWidth: pickerItemWidth,
+                    itemHeight: pickerItemHeight,
+                    textStyle: TextStyle(
+                      fontSize: textSize,
                       fontWeight: FontWeight.bold,
                       color: Colors.black,
                     ),
-                    selectedTextStyle: const TextStyle(
-                      fontSize: 48,
+                    selectedTextStyle: TextStyle(
+                      fontSize: textSize,
                       fontWeight: FontWeight.bold,
                       color: Colors.black,
                     ),
@@ -82,9 +113,13 @@ class TimerSelectorWidget extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_drop_down,
-                    size: 40,
+                    size: getValueForScreenType(
+                      context: context,
+                      mobile: 40,
+                      tablet: 56,
+                    ),
                     color: Colors.black,
                   ),
                   padding: EdgeInsets.zero,
@@ -104,22 +139,50 @@ class TimerSelectorWidget extends StatelessWidget {
             ),
             // Colon
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12.0),
+              padding: EdgeInsets.symmetric(
+                horizontal: getValueForScreenType(
+                  context: context,
+                  mobile: 12.0,
+                  tablet: 20.0,
+                ),
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    width: 8,
-                    height: 8,
+                    width: getValueForScreenType(
+                      context: context,
+                      mobile: 8.0,
+                      tablet: 12.0,
+                    ),
+                    height: getValueForScreenType(
+                      context: context,
+                      mobile: 8.0,
+                      tablet: 12.0,
+                    ),
                     decoration: const BoxDecoration(
                       color: Colors.grey,
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(
+                    height: getValueForScreenType(
+                      context: context,
+                      mobile: 16.0,
+                      tablet: 24.0,
+                    ),
+                  ),
                   Container(
-                    width: 8,
-                    height: 8,
+                    width: getValueForScreenType(
+                      context: context,
+                      mobile: 8.0,
+                      tablet: 12.0,
+                    ),
+                    height: getValueForScreenType(
+                      context: context,
+                      mobile: 8.0,
+                      tablet: 12.0,
+                    ),
                     decoration: const BoxDecoration(
                       color: Colors.grey,
                       shape: BoxShape.circle,
@@ -132,9 +195,13 @@ class TimerSelectorWidget extends StatelessWidget {
             Column(
               children: [
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_drop_up,
-                    size: 40,
+                    size: getValueForScreenType(
+                      context: context,
+                      mobile: 40,
+                      tablet: 56,
+                    ),
                     color: Colors.black,
                   ),
                   padding: EdgeInsets.zero,
@@ -151,8 +218,8 @@ class TimerSelectorWidget extends StatelessWidget {
                       : null,
                 ),
                 Container(
-                  width: MediaQuery.of(context).size.width * 0.2,
-                  height: MediaQuery.of(context).size.height * 0.1,
+                  width: pickerContainerWidth,
+                  height: pickerContainerHeight,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8),
@@ -163,16 +230,16 @@ class TimerSelectorWidget extends StatelessWidget {
                     minValue: 0,
                     maxValue: 59,
                     itemCount: 1,
-                    itemWidth: 70,
-                    itemHeight: 80,
+                    itemWidth: pickerItemWidth,
+                    itemHeight: pickerItemHeight,
                     textMapper: (numberText) => numberText.padLeft(2, '0'),
-                    textStyle: const TextStyle(
-                      fontSize: 48,
+                    textStyle: TextStyle(
+                      fontSize: textSize,
                       fontWeight: FontWeight.bold,
                       color: Colors.black,
                     ),
-                    selectedTextStyle: const TextStyle(
-                      fontSize: 48,
+                    selectedTextStyle: TextStyle(
+                      fontSize: textSize,
                       fontWeight: FontWeight.bold,
                       color: Colors.black,
                     ),
@@ -180,9 +247,13 @@ class TimerSelectorWidget extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_drop_down,
-                    size: 40,
+                    size: getValueForScreenType(
+                      context: context,
+                      mobile: 40,
+                      tablet: 56,
+                    ),
                     color: Colors.black,
                   ),
                   padding: EdgeInsets.zero,
@@ -200,11 +271,21 @@ class TimerSelectorWidget extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(width: 16),
+            SizedBox(
+              width: getValueForScreenType(
+                context: context,
+                mobile: 16.0,
+                tablet: 24.0,
+              ),
+            ),
             // AM / PM Toggle
             Container(
-              width: MediaQuery.of(context).size.width * 0.15,
-              height: MediaQuery.of(context).size.height * 0.1,
+              width: getValueForScreenType(
+                context: context,
+                mobile: MediaQuery.of(context).size.width * 0.15,
+                tablet: MediaQuery.of(context).size.width * 0.18,
+              ),
+              height: pickerContainerHeight,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
@@ -225,7 +306,11 @@ class TimerSelectorWidget extends StatelessWidget {
                         child: Text(
                           "AM",
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: getValueForScreenType(
+                              context: context,
+                              mobile: 16,
+                              tablet: 28,
+                            ),
                             fontWeight: FontWeight.bold,
                             color: isAm ? Colors.black : Colors.grey,
                             letterSpacing: 1.2,
@@ -242,7 +327,11 @@ class TimerSelectorWidget extends StatelessWidget {
                         child: Text(
                           "PM",
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: getValueForScreenType(
+                              context: context,
+                              mobile: 16,
+                              tablet: 28,
+                            ),
                             fontWeight: FontWeight.bold,
                             color: !isAm ? Colors.black : Colors.grey,
                             letterSpacing: 1.2,

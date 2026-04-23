@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/constant/assets_path.dart';
 // ignore_for_file: deprecated_member_use
-
 
 class HardCodeInformation extends StatelessWidget {
   final double screenHeight;
@@ -40,8 +40,12 @@ class HardCodeInformation extends StatelessWidget {
           children: [
             Image.asset(
               AssetsPath.group18346,
-              fit: BoxFit.cover,
-              width: screenWidth * 0.45,
+              fit: BoxFit.contain,
+              width: getValueForScreenType(
+                context: context,
+                mobile: screenWidth * 0.45,
+                tablet: screenWidth * 0.35,
+              ),
               height: double.infinity,
             ),
             Container(
@@ -56,9 +60,13 @@ class HardCodeInformation extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: items.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                  crossAxisCount: getValueForScreenType(
+                    context: context,
+                    mobile: 2,
+                    tablet: 3,
+                  ),
                   crossAxisSpacing: screenWidth * 0.02,
-                  mainAxisSpacing: screenHeight * 0.01,
+                  mainAxisSpacing: screenWidth * 0.01,
                   childAspectRatio: 1.15,
                 ),
                 itemBuilder: (context, index) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/constant/assets_path.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,7 +8,6 @@ import '../../bloc/health_detail/healthDetailEvent.dart';
 import '../../bloc/health_detail/healthDetailBloc.dart';
 import '../../bloc/health_detail/healthDetailState.dart';
 // ignore_for_file: deprecated_member_use
-
 
 class BottomHealth extends StatefulWidget {
   final double screenWidth;
@@ -75,16 +75,36 @@ class _BottomHealthState extends State<BottomHealth> {
           context: context,
           builder: (dialogContext) {
             return AlertDialog(
-              title: const Text('Delete todo'),
-              content: const Text('Do you want to delete this todo item?'),
+              title: Text(
+                'Delete todo',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              content: Text(
+                'Do you want to delete this todo item?',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text('Cancel'),
+                  child: Text(
+                    'Cancel',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppTheme.textBlackColor.withOpacity(0.6),
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(true),
-                  child: const Text('Delete'),
+                  child: Text(
+                    'Delete',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.red.shade400,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             );
@@ -140,7 +160,11 @@ class _BottomHealthState extends State<BottomHealth> {
                             onTap: () => Navigator.of(dialogContext).pop(),
                             child: Icon(
                               Icons.cancel,
-                              size: screenWidth * 0.065,
+                              size: getValueForScreenType(
+                                context: context,
+                                mobile: screenWidth * 0.065,
+                                tablet: screenWidth * 0.045,
+                              ),
                               color: Colors.black,
                             ),
                           ),
@@ -202,7 +226,7 @@ class _BottomHealthState extends State<BottomHealth> {
                         errorText: validationMessage,
                         errorStyle: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: Colors.red.shade200),
-                        hintStyle: Theme.of(context).textTheme.headlineSmall
+                        hintStyle: Theme.of(context).textTheme.bodyMedium
                             ?.copyWith(
                               color: AppTheme.textWhiteColor.withOpacity(0.75),
                               fontWeight: FontWeight.w400,
@@ -307,6 +331,11 @@ class _BottomHealthState extends State<BottomHealth> {
               title,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppTheme.textWhiteColor,
+                fontSize: getValueForScreenType(
+                  context: context,
+                  mobile: 16,
+                  tablet: 30,
+                ),
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -314,8 +343,15 @@ class _BottomHealthState extends State<BottomHealth> {
         ),
         Image.asset(
           AssetsPath.vector,
-          width: screenWidth * 0.1,
-          height: screenWidth * 0.1,
+          width: getValueForScreenType(
+            context: context,
+            mobile: screenWidth * 0.1,
+            tablet: screenWidth * 0.08,
+          ),
+          height: getValueForScreenType(
+            context: context,
+            mobile: screenWidth * 0.1,
+          ),
           fit: BoxFit.contain,
         ),
       ],
@@ -493,7 +529,11 @@ class _BottomHealthState extends State<BottomHealth> {
                   vertical: 8.0,
                 ),
                 borderRadius: 50,
-                iconSize: 24,
+                iconSize: getValueForScreenType(
+                  context: context,
+                  mobile: 24,
+                  tablet: 36,
+                ),
                 onTap: () {
                   _showAddTodoDialog(screenWidth, screenHeight);
                 },

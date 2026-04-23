@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../widgets/common/app_top_bar.dart';
 import '../../../widgets/common/app_action_button.dart';
 
@@ -121,9 +122,22 @@ class _TodoScreenState extends State<TodoScreen> {
         !_isDeleteMode
             ? AppActionButton(
                 label: 'Add',
-                width: screenWidth * 0.35,
+                width: getValueForScreenType(
+                  context: context,
+                  mobile: screenWidth * 0.35,
+                  tablet: screenWidth * 0.25,
+                ),
                 icon: Icons.add_circle_outline,
-                iconSize: 30,
+                iconSize: getValueForScreenType(
+                  context: context,
+                  mobile: 30,
+                  tablet: 50,
+                ),
+                textSize: getValueForScreenType(
+                  context: context,
+                  mobile: 20,
+                  tablet: 32,
+                ),
                 iconPosition: AppActionButtonIconPosition.leading,
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 onTap: _navigateToAdd,
@@ -139,8 +153,16 @@ class _TodoScreenState extends State<TodoScreen> {
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
-              height: screenWidth * 0.1,
-              width: screenWidth * 0.1,
+              height: getValueForScreenType(
+                context: context,
+                mobile: screenWidth * 0.1,
+                tablet: screenWidth * 0.08,
+              ),
+              width: getValueForScreenType(
+                context: context,
+                mobile: screenWidth * 0.1,
+                tablet: screenWidth * 0.08,
+              ),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: _isDeleteMode
@@ -149,7 +171,11 @@ class _TodoScreenState extends State<TodoScreen> {
               ),
               child: Icon(
                 _isDeleteMode ? Icons.close : Icons.delete,
-                size: 24,
+                size: getValueForScreenType(
+                  context: context,
+                  mobile: 24,
+                  tablet: 36,
+                ),
                 color: AppTheme.textWhiteColor,
               ),
             ),
@@ -283,10 +309,14 @@ class TodoList extends StatelessWidget {
           // Animated Checkbox
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
-            width: isDeleteMode ? 50 : 0,
+            width: isDeleteMode ? 40 : 0,
             child: isDeleteMode
                 ? Transform.scale(
-                    scale: 1.4,
+                    scale: getValueForScreenType(
+                      context: context,
+                      mobile: 1.4,
+                      tablet: 1.8,
+                    ),
                     child: Checkbox(
                       shape: const CircleBorder(),
                       value: isSelected,
@@ -372,9 +402,14 @@ class TodoList extends StatelessWidget {
                     _buildInfoRow(
                       icon: Icons.location_on_outlined,
                       text: item.location,
+                      context: context,
                     ),
                     const SizedBox(height: 4),
-                    _buildInfoRow(icon: Icons.person_outline, text: item.owner),
+                    _buildInfoRow(
+                      icon: Icons.person_outline,
+                      text: item.owner,
+                      context: context,
+                    ),
                   ],
                 ),
               ),
@@ -385,19 +420,31 @@ class TodoList extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow({required IconData icon, required String text}) {
+  Widget _buildInfoRow({
+    required IconData icon,
+    required String text,
+    required BuildContext context,
+  }) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: AppTheme.textWhiteColor),
+        Icon(
+          icon,
+          size: getValueForScreenType(context: context, mobile: 18, tablet: 24),
+          color: AppTheme.textWhiteColor,
+        ),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppTheme.textWhiteColor,
-              fontSize: 16,
+              fontSize: getValueForScreenType(
+                context: context,
+                mobile: 16,
+                tablet: 20,
+              ),
               fontWeight: FontWeight.w500,
             ),
           ),

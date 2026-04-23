@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/theme/theme.dart';
 import '../../bloc/moviesPreviews/moviesState.dart';
 
@@ -72,10 +73,12 @@ class _MovieFilterSheetState extends State<MovieFilterSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
+
     return DraggableScrollableSheet(
-      initialChildSize: 0.5,
-      maxChildSize: 0.62,
-      minChildSize: 0.42,
+      initialChildSize: isTablet ? 0.45 : 0.5,
+      maxChildSize: isTablet ? 0.7 : 0.62,
+      minChildSize: isTablet ? 0.4 : 0.42,
       builder: (_, controller) => Container(
         decoration: const BoxDecoration(
           color: Colors.white,
@@ -88,14 +91,26 @@ class _MovieFilterSheetState extends State<MovieFilterSheet> {
             Expanded(
               child: ListView(
                 controller: controller,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(
+                  horizontal: getValueForScreenType(
+                    context: context,
+                    mobile: 20.0,
+                    tablet: 28.0,
+                  ),
+                ),
                 children: [
                   _SectionTitle('Rating'),
                   _RatingSection(
                     range: _ratingRange,
                     onChanged: (v) => setState(() => _ratingRange = v),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(
+                    height: getValueForScreenType(
+                      context: context,
+                      mobile: 20.0,
+                      tablet: 28.0,
+                    ),
+                  ),
                   _SectionTitle('Release Year'),
                   _YearSection(
                     range: _yearRange,
@@ -119,11 +134,33 @@ class _MovieFilterSheetState extends State<MovieFilterSheet> {
 class _SheetHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final handleWidth = getValueForScreenType(
+      context: context,
+      mobile: 40.0,
+      tablet: 50.0,
+    );
+    final handleHeight = getValueForScreenType(
+      context: context,
+      mobile: 4.0,
+      tablet: 5.0,
+    );
+
     return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      padding: EdgeInsets.only(
+        top: getValueForScreenType(
+          context: context,
+          mobile: 12.0,
+          tablet: 16.0,
+        ),
+        bottom: getValueForScreenType(
+          context: context,
+          mobile: 4.0,
+          tablet: 6.0,
+        ),
+      ),
       child: Container(
-        width: 40,
-        height: 4,
+        width: handleWidth,
+        height: handleHeight,
         decoration: BoxDecoration(
           color: Colors.grey[300],
           borderRadius: BorderRadius.circular(8),
@@ -139,27 +176,62 @@ class _SheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final titleFontSize = getValueForScreenType(
+      context: context,
+      mobile: 18.0,
+      tablet: 26.0,
+    );
+    final resetFontSize = getValueForScreenType(
+      context: context,
+      mobile: 14.0,
+      tablet: 20.0,
+    );
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      padding: EdgeInsets.symmetric(
+        horizontal: getValueForScreenType(
+          context: context,
+          mobile: 20.0,
+          tablet: 28.0,
+        ),
+        vertical: getValueForScreenType(
+          context: context,
+          mobile: 12.0,
+          tablet: 16.0,
+        ),
+      ),
       child: Row(
         children: [
-          const Text(
+          Text(
             'Filter Movies',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.textBlackColor,
-            ),
+            style:
+                Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontSize: titleFontSize,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textBlackColor,
+                ) ??
+                TextStyle(
+                  fontSize: titleFontSize,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textBlackColor,
+                ),
           ),
           const Spacer(),
           TextButton(
             onPressed: onReset,
-            child: const Text(
+            child: Text(
               'Reset',
-              style: TextStyle(
-                color: Color(0xFF888888),
-                fontWeight: FontWeight.w600,
-              ),
+              style:
+                  Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFF888888),
+                    fontWeight: FontWeight.w600,
+                    fontSize: resetFontSize,
+                  ) ??
+                  TextStyle(
+                    color: const Color(0xFF888888),
+                    fontWeight: FontWeight.w600,
+                    fontSize: resetFontSize,
+                  ),
             ),
           ),
         ],
@@ -174,15 +246,33 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sectionFontSize = getValueForScreenType(
+      context: context,
+      mobile: 14.0,
+      tablet: 20.0,
+    );
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(
+        bottom: getValueForScreenType(
+          context: context,
+          mobile: 8.0,
+          tablet: 12.0,
+        ),
+      ),
       child: Text(
         title,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          color: AppTheme.textBlackColor,
-        ),
+        style:
+            Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontSize: sectionFontSize,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.textBlackColor,
+            ) ??
+            TextStyle(
+              fontSize: sectionFontSize,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.textBlackColor,
+            ),
       ),
     );
   }
@@ -195,6 +285,17 @@ class _RatingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final iconSize = getValueForScreenType(
+      context: context,
+      mobile: 20.0,
+      tablet: 30.0,
+    );
+    final spacing = getValueForScreenType(
+      context: context,
+      mobile: 12.0,
+      tablet: 20.0,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -202,14 +303,15 @@ class _RatingSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _RatingChip(label: '★ ${range.start.toStringAsFixed(1)}'),
-            const Icon(
+            Icon(
               Icons.arrow_forward_rounded,
-              size: 14,
+              size: iconSize,
               color: Colors.grey,
             ),
             _RatingChip(label: '★ ${range.end.toStringAsFixed(1)}'),
           ],
         ),
+        SizedBox(height: spacing),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             activeTrackColor: AppTheme.primaryColor,
@@ -239,8 +341,27 @@ class _RatingChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chipFontSize = getValueForScreenType(
+      context: context,
+      mobile: 13.0,
+      tablet: 19.0,
+    );
+    final chipPadding = getValueForScreenType(
+      context: context,
+      mobile: 14.0,
+      tablet: 16.0,
+    );
+    final chipVerticalPadding = getValueForScreenType(
+      context: context,
+      mobile: 6.0,
+      tablet: 8.0,
+    );
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: EdgeInsets.symmetric(
+        horizontal: chipPadding,
+        vertical: chipVerticalPadding,
+      ),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF8E0),
         borderRadius: BorderRadius.circular(8),
@@ -248,11 +369,17 @@ class _RatingChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: const TextStyle(
-          color: Color(0xFFB8860B),
-          fontWeight: FontWeight.w700,
-          fontSize: 13,
-        ),
+        style:
+            Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: const Color(0xFFB8860B),
+              fontWeight: FontWeight.w700,
+              fontSize: chipFontSize,
+            ) ??
+            TextStyle(
+              color: const Color(0xFFB8860B),
+              fontWeight: FontWeight.w700,
+              fontSize: chipFontSize,
+            ),
       ),
     );
   }
@@ -272,20 +399,32 @@ class _YearSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final iconSize = getValueForScreenType(
+      context: context,
+      mobile: 20.0,
+      tablet: 30.0,
+    );
+    final spacing = getValueForScreenType(
+      context: context,
+      mobile: 12.0,
+      tablet: 16.0,
+    );
+
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _YearChip(label: range.start.toInt().toString()),
-            const Icon(
+            Icon(
               Icons.arrow_forward_rounded,
-              size: 14,
+              size: iconSize,
               color: Colors.grey,
             ),
             _YearChip(label: range.end.toInt().toString()),
           ],
         ),
+        SizedBox(height: spacing),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             activeTrackColor: AppTheme.primaryColor,
@@ -315,8 +454,27 @@ class _YearChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chipFontSize = getValueForScreenType(
+      context: context,
+      mobile: 13.0,
+      tablet: 18.0,
+    );
+    final chipPadding = getValueForScreenType(
+      context: context,
+      mobile: 14.0,
+      tablet: 16.0,
+    );
+    final chipVerticalPadding = getValueForScreenType(
+      context: context,
+      mobile: 6.0,
+      tablet: 8.0,
+    );
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: EdgeInsets.symmetric(
+        horizontal: chipPadding,
+        vertical: chipVerticalPadding,
+      ),
       decoration: BoxDecoration(
         color: const Color(0xFFF0F7FF),
         borderRadius: BorderRadius.circular(8),
@@ -324,11 +482,17 @@ class _YearChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: AppTheme.primaryColor,
-          fontWeight: FontWeight.w700,
-          fontSize: 13,
-        ),
+        style:
+            Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppTheme.primaryColor,
+              fontWeight: FontWeight.w700,
+              fontSize: chipFontSize,
+            ) ??
+            TextStyle(
+              color: AppTheme.primaryColor,
+              fontWeight: FontWeight.w700,
+              fontSize: chipFontSize,
+            ),
       ),
     );
   }
@@ -340,12 +504,33 @@ class _ApplyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final buttonHeight = getValueForScreenType(
+      context: context,
+      mobile: 50.0,
+      tablet: 56.0,
+    );
+    final buttonFontSize = getValueForScreenType(
+      context: context,
+      mobile: 15.0,
+      tablet: 22.0,
+    );
+    final buttonPadding = getValueForScreenType(
+      context: context,
+      mobile: 20.0,
+      tablet: 28.0,
+    );
+    final buttonTopPadding = getValueForScreenType(
+      context: context,
+      mobile: 12.0,
+      tablet: 16.0,
+    );
+
     return Container(
       padding: EdgeInsets.fromLTRB(
-        20,
-        12,
-        20,
-        MediaQuery.of(context).padding.bottom + 12,
+        buttonPadding,
+        buttonTopPadding,
+        buttonPadding,
+        MediaQuery.of(context).padding.bottom + buttonTopPadding,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -359,7 +544,7 @@ class _ApplyButton extends StatelessWidget {
       ),
       child: SizedBox(
         width: double.infinity,
-        height: 50,
+        height: buttonHeight,
         child: ElevatedButton(
           onPressed: onApply,
           style: ElevatedButton.styleFrom(
@@ -370,9 +555,19 @@ class _ApplyButton extends StatelessWidget {
             ),
             elevation: 0,
           ),
-          child: const Text(
+          child: Text(
             'Apply Filters',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            style:
+                Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontSize: buttonFontSize,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ) ??
+                TextStyle(
+                  fontSize: buttonFontSize,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
           ),
         ),
       ),

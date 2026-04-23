@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 
 import '../bloc/health_detail/healthDetailBloc.dart';
 import '../bloc/health_detail/healthDetailEvent.dart';
@@ -45,7 +46,11 @@ class HealthStatusDetailScreen extends StatelessWidget {
             AppTopBar(
               title: "${selectedPet.name}'s Health Status",
               onBackPressed: () => Navigator.of(context).pop(),
-              leadingSlotFactor: 0.09,
+              leadingSlotFactor: getValueForScreenType(
+                context: context,
+                mobile: 0.09,
+                tablet: 0.07,
+              ),
             ),
             Expanded(
               child: SizedBox(

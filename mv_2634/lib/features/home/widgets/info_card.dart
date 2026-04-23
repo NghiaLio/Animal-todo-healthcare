@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/constant/assets_path.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,11 +13,11 @@ import '../bloc/homeBloc.dart';
 import '../../todo/models/animalsTodoTask.dart';
 // ignore_for_file: deprecated_member_use
 
-
 enum InfoCardType { profile, healthStatus }
 
 class InfoCard extends StatelessWidget {
-  const InfoCard({super.key, 
+  const InfoCard({
+    super.key,
     required this.screenWidth,
     required this.screenHeight,
     required this.type,
@@ -131,7 +132,11 @@ class InfoCard extends StatelessWidget {
         borderRadius: 24,
         onTap: () => _navigateToDetailScreen(context),
         textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
-          fontSize: 13,
+          fontSize: getValueForScreenType(
+            context: context,
+            mobile: 13,
+            tablet: 18,
+          ),
           fontWeight: FontWeight.w800,
           color: AppTheme.textWhiteColor,
         ),
@@ -244,7 +249,8 @@ class _ProfileInfoList extends StatelessWidget {
 }
 
 class ProfileInfoRow extends StatelessWidget {
-  const ProfileInfoRow({super.key, 
+  const ProfileInfoRow({
+    super.key,
     required this.label,
     required this.value,
     required this.icon,
@@ -252,7 +258,7 @@ class ProfileInfoRow extends StatelessWidget {
     required this.screenHeight,
     this.rowHeightFactor = 0.04,
     this.labelWidthFactor = 0.12,
-    this.fontSizeFactor = 0.025,
+    this.fontSizeFactor = 0.02,
     this.iconSizeFactor = 0.03,
     this.shadowOffset = const Offset(3, 3),
     this.horizontalPaddingFactor = 0.02,
@@ -362,29 +368,32 @@ class _HealthStatusList extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
-        children:  (visibleTasks.isNotEmpty) ?
-            visibleTasks
-            .map(
-              (status) => _HealthStatusItem(
-                status: status.title,
-                screenWidth: screenWidth,
-                screenHeight: screenHeight,
-              ),
-            )
-            .toList()
-            
-          : [
-              Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: Text(
-                  'No health issues detected',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w400,
-                    fontSize: 11,
+        children: (visibleTasks.isNotEmpty)
+            ? visibleTasks
+                  .map(
+                    (status) => _HealthStatusItem(
+                      status: status.title,
+                      screenWidth: screenWidth,
+                      screenHeight: screenHeight,
+                    ),
+                  )
+                  .toList()
+            : [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text(
+                    'No health issues detected',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w400,
+                      fontSize: getValueForScreenType(
+                        context: context,
+                        mobile: 11,
+                        tablet: 17,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
       ),
     );
   }

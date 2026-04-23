@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import 'package:shimmer/shimmer.dart';
 
 // ── Grid skeleton ────────────────────────────────────────────────────────────
@@ -15,9 +16,17 @@ class MovieSkeleton extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         padding: const EdgeInsets.all(12),
-        itemCount: 9,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
+        itemCount: getValueForScreenType(
+          context: context,
+          mobile: 9,
+          tablet: 12,
+        ),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: getValueForScreenType(
+            context: context,
+            mobile: 3,
+            tablet: 4,
+          ),
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,
           childAspectRatio: 0.58,

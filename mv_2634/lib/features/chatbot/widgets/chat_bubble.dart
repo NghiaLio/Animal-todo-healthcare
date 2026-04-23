@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../core/constant/assets_path.dart';
 import '../../../core/theme/theme.dart';
 import '../models/chatMessage.dart';
@@ -11,6 +12,18 @@ class ChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUser = message.isUser;
+    final textFontSize = getValueForScreenType(
+      context: context,
+      mobile: 15.0,
+      tablet: 22.0,
+    );
+    final maxBubbleWidth = getValueForScreenType(
+      context: context,
+      mobile: MediaQuery.of(context).size.width * 0.72,
+      tablet: MediaQuery.of(context).size.width * 0.5,
+    );
+    const bubblePadding = 16.0;
+    const bubbleVerticalPadding = 12.0;
 
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -21,11 +34,18 @@ class ChatBubble extends StatelessWidget {
           if (!isUser) BotAvatar(),
           Flexible(
             child: Container(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.of(context).size.width * 0.72,
+              constraints: BoxConstraints(maxWidth: maxBubbleWidth),
+              margin: EdgeInsets.symmetric(
+                vertical: getValueForScreenType(
+                  context: context,
+                  mobile: 4.0,
+                  tablet: 6.0,
+                ),
               ),
-              margin: const EdgeInsets.symmetric(vertical: 4),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: EdgeInsets.symmetric(
+                horizontal: bubblePadding,
+                vertical: bubbleVerticalPadding,
+              ),
               decoration: BoxDecoration(
                 color: isUser ? AppTheme.primaryColor : Colors.white,
                 borderRadius: BorderRadius.only(
@@ -45,7 +65,7 @@ class ChatBubble extends StatelessWidget {
               child: Text(
                 message.text,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: textFontSize,
                   height: 1.5,
                   color: isUser ? Colors.white : AppTheme.textBlackColor,
                 ),
@@ -64,10 +84,21 @@ class BotAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final avatarSize = getValueForScreenType(
+      context: context,
+      mobile: MediaQuery.of(context).size.width * 0.1,
+      tablet: MediaQuery.of(context).size.width * 0.08,
+    );
+    final marginRight = getValueForScreenType(
+      context: context,
+      mobile: 8.0,
+      tablet: 10.0,
+    );
+
     return Container(
-      width: MediaQuery.of(context).size.width * 0.1,
-      height: MediaQuery.of(context).size.width * 0.1,
-      margin: const EdgeInsets.only(right: 8, bottom: 4),
+      width: avatarSize,
+      height: avatarSize,
+      margin: EdgeInsets.only(right: marginRight, bottom: 4),
       decoration: const BoxDecoration(shape: BoxShape.circle),
       child: Image.asset(AssetsPath.poster1),
     );
@@ -79,15 +110,31 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final avatarSize = getValueForScreenType(
+      context: context,
+      mobile: MediaQuery.of(context).size.width * 0.1,
+      tablet: MediaQuery.of(context).size.width * 0.08,
+    );
+    final marginLeft = getValueForScreenType(
+      context: context,
+      mobile: 8.0,
+      tablet: 10.0,
+    );
+    final iconSize = getValueForScreenType(
+      context: context,
+      mobile: 18.0,
+      tablet: 24.0,
+    );
+
     return Container(
-      width: MediaQuery.of(context).size.width * 0.1,
-      height: MediaQuery.of(context).size.width * 0.1,
-      margin: const EdgeInsets.only(left: 8, bottom: 4),
+      width: avatarSize,
+      height: avatarSize,
+      margin: EdgeInsets.only(left: marginLeft, bottom: 4),
       decoration: const BoxDecoration(
         color: AppTheme.backgroundButtonHoverColor,
         shape: BoxShape.circle,
       ),
-      child: const Icon(Icons.person_rounded, size: 18, color: Colors.white),
+      child: Icon(Icons.person_rounded, size: iconSize, color: Colors.white),
     );
   }
 }

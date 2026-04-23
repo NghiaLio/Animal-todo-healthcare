@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../models/taskTodoSchedule.dart';
 import '../views/todoScreen.dart';
 import 'timer_selector_widget.dart';
@@ -176,15 +177,29 @@ class _SetTimeCardWidgetState extends State<SetTimeCardWidget> {
   }
 
   void _showCupertinoDatePicker() {
+    final itemExtent = getValueForScreenType(
+      context: context,
+      mobile: 32.0,
+      tablet: 50.0,
+    );
+
     showCupertinoModalPopup(
       context: context,
       builder: (BuildContext context) => Container(
-        height: 250,
+        height: getValueForScreenType(
+          context: context,
+          mobile: 250,
+          tablet: 420,
+        ),
         color: CupertinoColors.systemBackground.resolveFrom(context),
         child: Column(
           children: [
             Container(
-              height: 45,
+              height: getValueForScreenType(
+                context: context,
+                mobile: 45,
+                tablet: 56,
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: CupertinoColors.secondarySystemBackground.resolveFrom(
@@ -200,26 +215,65 @@ class _SetTimeCardWidgetState extends State<SetTimeCardWidget> {
                   CupertinoButton(
                     padding: EdgeInsets.zero,
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: AppTheme.textBlackColor,
+                        fontSize: getValueForScreenType(
+                          context: context,
+                          mobile: 16,
+                          tablet: 20,
+                        ),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                   CupertinoButton(
                     padding: EdgeInsets.zero,
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Done'),
+                    child: Text(
+                      'Done',
+                      style: TextStyle(
+                        color: AppTheme.primaryColor,
+                        fontSize: getValueForScreenType(
+                          context: context,
+                          mobile: 16,
+                          tablet: 20,
+                        ),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
             Expanded(
-              child: CupertinoDatePicker(
-                mode: CupertinoDatePickerMode.date,
-                initialDateTime: _selectedDate,
-                onDateTimeChanged: (DateTime newDate) {
-                  setState(() {
-                    _selectedDate = newDate;
-                  });
-                  widget.onDateChanged?.call(newDate);
-                },
+              child: CupertinoTheme(
+                data: CupertinoThemeData(
+                  primaryColor: AppTheme.primaryColor,
+                  textTheme: CupertinoTextThemeData(
+                    dateTimePickerTextStyle: TextStyle(
+                      fontSize: getValueForScreenType(
+                        context: context,
+                        mobile: 16,
+                        tablet: 20,
+                      ),
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.textBlackColor,
+                    ),
+                  ),
+                ),
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.date,
+                  initialDateTime: _selectedDate,
+                  itemExtent: itemExtent,
+                  onDateTimeChanged: (DateTime newDate) {
+                    setState(() {
+                      _selectedDate = newDate;
+                    });
+                    widget.onDateChanged?.call(newDate);
+                  },
+                ),
               ),
             ),
           ],
@@ -246,9 +300,13 @@ class _SetTimeCardWidgetState extends State<SetTimeCardWidget> {
           Center(
             child: Text(
               widget.title,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppTheme.textWhiteColor,
-                fontSize: 18,
+                fontSize: getValueForScreenType(
+                  context: context,
+                  mobile: 18,
+                  tablet: 27,
+                ),
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -258,10 +316,18 @@ class _SetTimeCardWidgetState extends State<SetTimeCardWidget> {
             children: [
               CircleAvatar(
                 backgroundColor: Colors.white,
-                radius: 12,
+                radius: getValueForScreenType(
+                  context: context,
+                  mobile: 12,
+                  tablet: 18,
+                ),
                 child: Icon(
                   widget.subTitleIcon,
-                  size: 16,
+                  size: getValueForScreenType(
+                    context: context,
+                    mobile: 16,
+                    tablet: 24,
+                  ),
                   color: Colors.black,
                 ),
               ),
@@ -270,7 +336,11 @@ class _SetTimeCardWidgetState extends State<SetTimeCardWidget> {
                 widget.subTitle,
                 style: TextStyle(
                   color: AppTheme.textWhiteColor.withOpacity(0.9),
-                  fontSize: 16,
+                  fontSize: getValueForScreenType(
+                    context: context,
+                    mobile: 16,
+                    tablet: 24,
+                  ),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -280,65 +350,73 @@ class _SetTimeCardWidgetState extends State<SetTimeCardWidget> {
             const SizedBox(height: 10),
             // Start / End time toggle (Tab Bar style)
             Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => setState(() => _isStartTime = true),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: _isStartTime
-                            ? AppTheme.primaryColor
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        "Start time",
-                        style: TextStyle(
-                          color: AppTheme.textBlackColor,
-                          fontWeight: _isStartTime
-                              ? FontWeight.bold
-                              : FontWeight.w600,
-                          fontSize: 16,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => setState(() => _isStartTime = true),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                          color: _isStartTime
+                              ? AppTheme.primaryColor
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          "Start time",
+                          style: TextStyle(
+                            color: AppTheme.textBlackColor,
+                            fontWeight: _isStartTime
+                                ? FontWeight.bold
+                                : FontWeight.w600,
+                            fontSize: getValueForScreenType(
+                              context: context,
+                              mobile: 16,
+                              tablet: 24,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => setState(() => _isStartTime = false),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: !_isStartTime
-                            ? AppTheme.primaryColor
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        "End time",
-                        style: TextStyle(
-                          color: AppTheme.textBlackColor,
-                          fontWeight: !_isStartTime
-                              ? FontWeight.bold
-                              : FontWeight.w600,
-                          fontSize: 16,
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => setState(() => _isStartTime = false),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                          color: !_isStartTime
+                              ? AppTheme.primaryColor
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          "End time",
+                          style: TextStyle(
+                            color: AppTheme.textBlackColor,
+                            fontWeight: !_isStartTime
+                                ? FontWeight.bold
+                                : FontWeight.w600,
+                            fontSize: getValueForScreenType(
+                              context: context,
+                              mobile: 16,
+                              tablet: 24,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           ],
           const SizedBox(height: 12),
           // Date selection
@@ -353,10 +431,14 @@ class _SetTimeCardWidgetState extends State<SetTimeCardWidget> {
               alignment: Alignment.center,
               child: Text(
                 formattedDate,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppTheme.textBlackColor,
                   fontWeight: FontWeight.w600,
-                  fontSize: 16,
+                  fontSize: getValueForScreenType(
+                    context: context,
+                    mobile: 16,
+                    tablet: 24,
+                  ),
                 ),
               ),
             ),

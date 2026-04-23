@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../core/theme/theme.dart';
 import '../models/notificationItem.dart';
 import 'package:intl/intl.dart';
@@ -36,13 +37,17 @@ class NotificationsScreen extends StatelessWidget {
                         children: [
                           Icon(
                             Icons.notifications_none_rounded,
-                            size: 60,
+                            size: getValueForScreenType(
+                              context: context,
+                              mobile: 40,
+                              tablet: 60,
+                            ),
                             color: Colors.grey[300],
                           ),
                           const SizedBox(height: 20),
                           Text(
                             'No notifications yet',
-                            style: Theme.of(context).textTheme.titleMedium
+                            style: Theme.of(context).textTheme.bodyLarge
                                 ?.copyWith(
                                   color: Colors.grey[700],
                                   fontWeight: FontWeight.w600,
@@ -80,7 +85,11 @@ class NotificationsScreen extends StatelessWidget {
     return AppTopBar(
       title: 'Notifications',
       leadingSlotFactor: 0,
-      actionSlotFactor: 0.3,
+      actionSlotFactor: getValueForScreenType(
+        context: context,
+        mobile: 0.3,
+        tablet: 0.2,
+      ),
       action: GestureDetector(
         onTap: () {
           Navigator.push(
@@ -89,7 +98,11 @@ class NotificationsScreen extends StatelessWidget {
           );
         },
         child: Container(
-          width: screenWidth * 0.25,
+          width: getValueForScreenType(
+            context: context,
+            mobile: screenWidth * 0.25,
+            tablet: screenWidth * 0.17,
+          ),
           padding: const EdgeInsets.symmetric(vertical: 8.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(50),
@@ -98,9 +111,13 @@ class NotificationsScreen extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              const Icon(
+              Icon(
                 Icons.add_circle_outline,
-                size: 24,
+                size: getValueForScreenType(
+                  context: context,
+                  mobile: 24,
+                  tablet: 32,
+                ),
                 color: Colors.white,
               ),
               Text(
@@ -150,10 +167,9 @@ class NotificationsScreen extends StatelessWidget {
             children: [
               Text(
                 displayDate,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Colors.grey[700],
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textBlackColor,
                 ),
               ),
               const SizedBox(width: 8),
@@ -200,6 +216,11 @@ class NotificationsScreen extends StatelessWidget {
     NotificationItem item,
     double screenWidth,
   ) {
+    final iconSize = getValueForScreenType(
+      context: context,
+      mobile: screenWidth * 0.08,
+      tablet: screenWidth * 0.06,
+    );
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -236,8 +257,8 @@ class NotificationsScreen extends StatelessWidget {
               ),
               child: Image.asset(
                 item.assetIcon,
-                width: 24,
-                height: 24,
+                width: iconSize,
+                height: iconSize,
                 color: Colors.white,
               ),
             ),
@@ -249,15 +270,20 @@ class NotificationsScreen extends StatelessWidget {
                 children: [
                   Text(
                     item.title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.textBlackColor,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     item.time,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.black,
+                      fontSize: getValueForScreenType(
+                        context: context,
+                        mobile: 12,
+                        tablet: 16,
+                      ),
+                    ),
                   ),
                 ],
               ),

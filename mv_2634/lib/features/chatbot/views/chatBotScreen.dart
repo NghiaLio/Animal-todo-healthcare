@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import 'package:mv_2634/widgets/common/custom_snackbar.dart';
 
 import '../../../core/theme/theme.dart';
@@ -76,7 +77,11 @@ class _ChatBotViewState extends State<_ChatBotView> {
     return BlocConsumer<ChatBloc, ChatState>(
       listener: (context, state) {
         if (state.errorMessage != null) {
-          CustomSnackbar.show(context:context,message:  state.errorMessage!, isSuccess: false);
+          CustomSnackbar.show(
+            context: context,
+            message: state.errorMessage!,
+            isSuccess: false,
+          );
         }
         _scrollToBottom();
       },
@@ -118,10 +123,24 @@ class _ChatBotViewState extends State<_ChatBotView> {
   }
 
   Widget _buildChatList(ChatState state) {
+    final horizontalPadding = getValueForScreenType(
+      context: context,
+      mobile: 16.0,
+      tablet: 24.0,
+    );
+    final verticalPadding = getValueForScreenType(
+      context: context,
+      mobile: 12.0,
+      tablet: 16.0,
+    );
+
     return ListView.builder(
       controller: _scrollController,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.symmetric(
+        horizontal: horizontalPadding,
+        vertical: verticalPadding,
+      ),
       itemCount: state.messages.length + (state.isTyping ? 1 : 0),
       itemBuilder: (context, index) {
         if (state.isTyping && index == state.messages.length) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../core/constant/assets_path.dart';
 import '../../../core/theme/theme.dart';
 
@@ -8,6 +9,32 @@ class ChatTypingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final avatarSize = getValueForScreenType(
+      context: context,
+      mobile: 32.0,
+      tablet: 40.0,
+    );
+    final avatarMarginRight = getValueForScreenType(
+      context: context,
+      mobile: 8.0,
+      tablet: 10.0,
+    );
+    final bubblePaddingHorizontal = getValueForScreenType(
+      context: context,
+      mobile: 18.0,
+      tablet: 20.0,
+    );
+    final bubblePaddingVertical = getValueForScreenType(
+      context: context,
+      mobile: 14.0,
+      tablet: 16.0,
+    );
+    final bubbleMarginVertical = getValueForScreenType(
+      context: context,
+      mobile: 4.0,
+      tablet: 6.0,
+    );
+
     return Align(
       alignment: Alignment.centerLeft,
       child: Row(
@@ -15,15 +42,18 @@ class ChatTypingIndicator extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Container(
-            width: 32,
-            height: 32,
-            margin: const EdgeInsets.only(right: 8, bottom: 4),
+            width: avatarSize,
+            height: avatarSize,
+            margin: EdgeInsets.only(right: avatarMarginRight, bottom: 4),
             decoration: const BoxDecoration(shape: BoxShape.circle),
             child: Image.asset(AssetsPath.poster1),
           ),
           Container(
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            margin: EdgeInsets.symmetric(vertical: bubbleMarginVertical),
+            padding: EdgeInsets.symmetric(
+              horizontal: bubblePaddingHorizontal,
+              vertical: bubblePaddingVertical,
+            ),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: const BorderRadius.only(
@@ -76,6 +106,17 @@ class _TypingDotsState extends State<TypingDots>
 
   @override
   Widget build(BuildContext context) {
+    final dotSize = getValueForScreenType(
+      context: context,
+      mobile: 8.0,
+      tablet: 10.0,
+    );
+    final dotSpacing = getValueForScreenType(
+      context: context,
+      mobile: 3.0,
+      tablet: 4.0,
+    );
+
     return AnimatedBuilder(
       animation: _controller,
       builder: (_, _) {
@@ -89,9 +130,9 @@ class _TypingDotsState extends State<TypingDots>
               1.0,
             );
             return Container(
-              width: 8,
-              height: 8,
-              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: dotSize,
+              height: dotSize,
+              margin: EdgeInsets.symmetric(horizontal: dotSpacing),
               decoration: BoxDecoration(
                 color: AppTheme.primaryColor.withOpacity(opacity),
                 shape: BoxShape.circle,

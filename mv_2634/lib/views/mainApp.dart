@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../core/theme/theme.dart';
 import '../features/movies/views/movieScreen.dart';
 import '../core/utils/notificationService.dart';
@@ -132,13 +133,26 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
         ),
         selectedItemColor: AppTheme.textWhiteColor,
         unselectedItemColor: AppTheme.textWhiteColor.withOpacity(0.29),
-        selectedLabelStyle: const TextStyle(
+        selectedLabelStyle: TextStyle(
           fontWeight: FontWeight.w600,
-          fontSize: 13,
+          fontSize: getValueForScreenType(
+            context: context,
+            mobile: 14,
+            tablet: 18,
+          ),
         ),
-        unselectedLabelStyle: const TextStyle(
+        unselectedLabelStyle: TextStyle(
           fontWeight: FontWeight.w500,
-          fontSize: 12,
+          fontSize: getValueForScreenType(
+            context: context,
+            mobile: 12,
+            tablet: 16,
+          ),
+        ),
+        iconSize: getValueForScreenType(
+          context: context,
+          mobile: 24,
+          tablet: 40,
         ),
       ),
     );

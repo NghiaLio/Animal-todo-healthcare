@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../core/constant/assets_path.dart';
 import '../../../core/theme/theme.dart';
 
@@ -9,17 +10,25 @@ class ChatHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final width = MediaQuery.sizeOf(context).width;
+    final headerHeightFactor = 0.115;
+    final headerHeight = height * headerHeightFactor;
+    final topPaddingFactor = 0.04;
+    final imageSizeFactor = getValueForScreenType(
+      context: context,
+      mobile: 0.1,
+      tablet: 0.12,
+    );
 
     return Container(
-      height: height * 0.13,
+      height: headerHeight,
       width: width,
-      padding: EdgeInsets.only(top: height * 0.06),
+      padding: EdgeInsets.only(top: height * topPaddingFactor),
       decoration: const BoxDecoration(color: AppTheme.primaryColor),
       child: Center(
         child: Image.asset(
           AssetsPath.image1,
-          height: height * 0.1,
-          width: height * 0.12,
+          height: height * imageSizeFactor,
+          width: height * (imageSizeFactor * 1.2),
           fit: BoxFit.contain,
         ),
       ),

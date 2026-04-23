@@ -18,7 +18,7 @@ class AppActionButton extends StatelessWidget {
     this.padding,
     this.backgroundColor = AppTheme.backgroundButtonColor,
     this.foregroundColor = AppTheme.textWhiteColor,
-    this.borderRadius = 24,
+    this.borderRadius = 50,
     this.border,
     this.shadow,
     this.textStyle,

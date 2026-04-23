@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/theme/theme.dart';
 import '../models/animalsModels.dart';
 
 class PetAvatarList extends StatelessWidget {
-  const PetAvatarList({super.key, 
+  const PetAvatarList({
+    super.key,
     required this.screenWidth,
     required this.screenHeight,
     required this.selectedPetIndex,
@@ -42,7 +44,11 @@ class PetAvatarList extends StatelessWidget {
                 child: _PetAvatarItem(
                   pet: pet,
                   isSelected: index == selectedPetIndex,
-                  avatarSize: screenWidth * 0.09,
+                  avatarSize: getValueForScreenType(
+                    context: context,
+                    mobile: screenWidth * 0.09,
+                    tablet: screenWidth * 0.07,
+                  ),
                   screenWidth: screenWidth,
                 ),
               ),
@@ -102,18 +108,32 @@ class _PetAvatarItem extends StatelessWidget {
                   width: avatarSize,
                   height: avatarSize,
                   color: AppTheme.backgroundColor,
-                  child: const Icon(Icons.pets, color: AppTheme.primaryColor),
+                  child: const Icon(
+                    Icons.pets,
+                    color: AppTheme.primaryColor,
+                    size: 30,
+                  ),
                 );
               },
             ),
           ),
         ),
-        SizedBox(height: screenWidth * 0.012),
+        SizedBox(
+          height: getValueForScreenType(
+            context: context,
+            mobile: screenWidth * 0.012,
+            tablet: screenWidth * 0.008,
+          ),
+        ),
         Text(
           pet.name,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontSize: 12,
+            fontSize: getValueForScreenType(
+              context: context,
+              mobile: 12,
+              tablet: 18,
+            ),
             fontWeight: FontWeight.w600,
             color: isSelected ? AppTheme.primaryColor : AppTheme.textBlackColor,
           ),

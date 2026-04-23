@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/theme/theme.dart';
@@ -9,9 +10,37 @@ class MovieDetailLoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final headerHeight = (width * 0.56).clamp(190.0, 260.0);
-    final thumbnailWidth = (width * 0.3).clamp(92.0, 116.0);
+    final headerHeight = getValueForScreenType(
+      context: context,
+      mobile: (width * 0.56).clamp(190.0, 260.0),
+      tablet: 300.0,
+    );
+    final thumbnailWidth = getValueForScreenType(
+      context: context,
+      mobile: (width * 0.3).clamp(92.0, 116.0),
+      tablet: 140.0,
+    );
     final thumbnailHeight = thumbnailWidth * 1.3;
+    final spacing1 = getValueForScreenType(
+      context: context,
+      mobile: 12.0,
+      tablet: 16.0,
+    );
+    final skeletonLineHeight = getValueForScreenType(
+      context: context,
+      mobile: 13.0,
+      tablet: 15.0,
+    );
+    final tabSkeletonHeight = getValueForScreenType(
+      context: context,
+      mobile: 20.0,
+      tablet: 24.0,
+    );
+    final actionButtonHeight = getValueForScreenType(
+      context: context,
+      mobile: 44.0,
+      tablet: 52.0,
+    );
 
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
@@ -54,20 +83,20 @@ class MovieDetailLoadingView extends StatelessWidget {
                             color: Colors.white,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        SizedBox(width: spacing1),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
-                              height: 18,
+                              height: skeletonLineHeight,
                               width: width * 0.45,
                               decoration: BorderRadius.circular(
                                 4,
                               ).toBoxDecoration(),
                             ),
-                            const SizedBox(height: 8),
+                            SizedBox(height: spacing1),
                             Container(
-                              height: 18,
+                              height: skeletonLineHeight,
                               width: width * 0.2,
                               decoration: BorderRadius.circular(
                                 4,
@@ -84,46 +113,94 @@ class MovieDetailLoadingView extends StatelessWidget {
             SizedBox(height: MediaQuery.of(context).size.height * 0.08),
             // Meta info lines (Year | Runtime etc)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: getValueForScreenType(
+                  context: context,
+                  mobile: 16.0,
+                  tablet: 24.0,
+                ),
+              ),
               child: Column(
                 children: [
                   Container(
-                    height: 13,
-                    width: 180,
+                    height: skeletonLineHeight,
+                    width: getValueForScreenType(
+                      context: context,
+                      mobile: 180.0,
+                      tablet: 220.0,
+                    ),
                     decoration: BorderRadius.circular(4).toBoxDecoration(),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: getValueForScreenType(
+                      context: context,
+                      mobile: 10.0,
+                      tablet: 12.0,
+                    ),
+                  ),
                   Container(
-                    height: 13,
-                    width: 140,
+                    height: skeletonLineHeight,
+                    width: getValueForScreenType(
+                      context: context,
+                      mobile: 140.0,
+                      tablet: 180.0,
+                    ),
                     decoration: BorderRadius.circular(4).toBoxDecoration(),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(
+              height: getValueForScreenType(
+                context: context,
+                mobile: 16.0,
+                tablet: 20.0,
+              ),
+            ),
             // Action Button placeholder
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 25),
+              padding: EdgeInsets.symmetric(
+                horizontal: getValueForScreenType(
+                  context: context,
+                  mobile: 25.0,
+                  tablet: 32.0,
+                ),
+              ),
               child: Container(
-                height: 44,
+                height: actionButtonHeight,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   color: Colors.white,
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(
+              height: getValueForScreenType(
+                context: context,
+                mobile: 24.0,
+                tablet: 32.0,
+              ),
+            ),
             // Tab section mockup
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
+              padding: EdgeInsets.symmetric(
+                horizontal: getValueForScreenType(
+                  context: context,
+                  mobile: 32.0,
+                  tablet: 40.0,
+                ),
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(
                   3,
                   (index) => Container(
-                    height: 20,
-                    width: 80,
+                    height: tabSkeletonHeight,
+                    width: getValueForScreenType(
+                      context: context,
+                      mobile: 80.0,
+                      tablet: 100.0,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4),
                       color: Colors.white,
@@ -132,18 +209,36 @@ class MovieDetailLoadingView extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(
+              height: getValueForScreenType(
+                context: context,
+                mobile: 24.0,
+                tablet: 32.0,
+              ),
+            ),
             // Description/Content lines
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
+              padding: EdgeInsets.symmetric(
+                horizontal: getValueForScreenType(
+                  context: context,
+                  mobile: 32.0,
+                  tablet: 40.0,
+                ),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: List.generate(
                   5,
                   (index) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12.0),
+                    padding: EdgeInsets.only(
+                      bottom: getValueForScreenType(
+                        context: context,
+                        mobile: 12.0,
+                        tablet: 16.0,
+                      ),
+                    ),
                     child: Container(
-                      height: 13,
+                      height: skeletonLineHeight,
                       width: index == 4 ? width * 0.4 : double.infinity,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
@@ -178,15 +273,56 @@ class MovieDetailErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final containerSize = getValueForScreenType(
+      context: context,
+      mobile: 80.0,
+      tablet: 100.0,
+    );
+    final iconSize = getValueForScreenType(
+      context: context,
+      mobile: 38.0,
+      tablet: 48.0,
+    );
+    final spacing1 = getValueForScreenType(
+      context: context,
+      mobile: 16.0,
+      tablet: 20.0,
+    );
+    final spacing2 = getValueForScreenType(
+      context: context,
+      mobile: 20.0,
+      tablet: 24.0,
+    );
+    final messageFontSize = getValueForScreenType(
+      context: context,
+      mobile: 14.0,
+      tablet: 21.0,
+    );
+    final buttonPadding = getValueForScreenType(
+      context: context,
+      mobile: 12.0,
+      tablet: 14.0,
+    );
+    final buttonHorizontalPadding = getValueForScreenType(
+      context: context,
+      mobile: 24.0,
+      tablet: 32.0,
+    );
+    final buttonIconSize = getValueForScreenType(
+      context: context,
+      mobile: 18.0,
+      tablet: 28.0,
+    );
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: EdgeInsets.symmetric(horizontal: buttonHorizontalPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 80,
-              height: 80,
+              width: containerSize,
+              height: containerSize,
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
@@ -198,33 +334,46 @@ class MovieDetailErrorView extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.wifi_off_rounded,
-                size: 38,
-                color: Color(0xFF999999),
+                size: iconSize,
+                color: const Color(0xFF999999),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: spacing1),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Color(0xFF6A5D4E),
-                height: 1.35,
-              ),
+              style:
+                  Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: messageFontSize,
+                    color: const Color(0xFF6A5D4E),
+                    height: 1.35,
+                  ) ??
+                  TextStyle(
+                    fontSize: messageFontSize,
+                    color: const Color(0xFF6A5D4E),
+                    height: 1.35,
+                  ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: spacing2),
             ElevatedButton.icon(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Retry'),
+              icon: Icon(Icons.refresh_rounded, size: buttonIconSize),
+              label: Text(
+                'Retry',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontSize: messageFontSize,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
+                padding: EdgeInsets.symmetric(
+                  horizontal: buttonHorizontalPadding,
+                  vertical: buttonPadding,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

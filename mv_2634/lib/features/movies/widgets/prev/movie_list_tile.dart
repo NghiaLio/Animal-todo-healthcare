@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/constant/variable_environment.dart';
 import '../../../../core/theme/theme.dart';
 import '../common/movie_poster.dart';
@@ -29,11 +30,29 @@ class MovieListTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         color: Colors.transparent,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: getValueForScreenType(
+            context: context,
+            mobile: 12.0,
+            tablet: 16.0,
+          ),
+          vertical: getValueForScreenType(
+            context: context,
+            mobile: 10.0,
+            tablet: 12.0,
+          ),
+        ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _Poster(url: _posterUrl),
-            const SizedBox(width: 12),
+            SizedBox(
+              width: getValueForScreenType(
+                context: context,
+                mobile: 12.0,
+                tablet: 16.0,
+              ),
+            ),
             Expanded(
               child: _Info(movie: movie, year: _year),
             ),
@@ -51,7 +70,11 @@ class _Poster extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final posterWidth = (screenWidth * 0.18).clamp(60.0, 84.0);
+    final posterWidth = getValueForScreenType(
+      context: context,
+      mobile: (screenWidth * 0.18).clamp(60.0, 84.0),
+      tablet: 150.0,
+    );
     final posterHeight = posterWidth * 1.5;
 
     return MoviePoster(
@@ -59,7 +82,11 @@ class _Poster extends StatelessWidget {
       width: posterWidth,
       height: posterHeight,
       borderRadius: 10,
-      placeholderIconSize: 28,
+      placeholderIconSize: getValueForScreenType(
+        context: context,
+        mobile: 28.0,
+        tablet: 36.0,
+      ),
       placeholderColor: const Color(0xFFE0E0E0),
     );
   }
@@ -72,6 +99,37 @@ class _Info extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final titleFontSize = getValueForScreenType(
+      context: context,
+      mobile: 16.0,
+      tablet: 24.0,
+    );
+    final ratingFontSize = getValueForScreenType(
+      context: context,
+      mobile: 14.0,
+      tablet: 21.0,
+    );
+    final overviewFontSize = getValueForScreenType(
+      context: context,
+      mobile: 14.0,
+      tablet: 21.0,
+    );
+    final spacing1 = getValueForScreenType(
+      context: context,
+      mobile: 6.0,
+      tablet: 8.0,
+    );
+    final iconSize = getValueForScreenType(
+      context: context,
+      mobile: 20.0,
+      tablet: 30.0,
+    );
+    final smallIconSize = getValueForScreenType(
+      context: context,
+      mobile: 18.0,
+      tablet: 28.0,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -79,50 +137,96 @@ class _Info extends StatelessWidget {
           movie.name,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppTheme.textBlackColor,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            const Icon(Icons.star_rounded, size: 15, color: Color(0xFFF5C518)),
-            const SizedBox(width: 3),
-            Text(
-              movie.voteAverage.toStringAsFixed(1),
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+          style:
+              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontSize: titleFontSize,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textBlackColor,
+              ) ??
+              TextStyle(
+                fontSize: titleFontSize,
+                fontWeight: FontWeight.w700,
                 color: AppTheme.textBlackColor,
               ),
+        ),
+        SizedBox(height: spacing1),
+        Row(
+          children: [
+            Icon(
+              Icons.star_rounded,
+              size: iconSize,
+              color: const Color(0xFFF5C518),
+            ),
+            SizedBox(
+              width: getValueForScreenType(
+                context: context,
+                mobile: 3.0,
+                tablet: 4.0,
+              ),
+            ),
+            Text(
+              movie.voteAverage.toStringAsFixed(1),
+              style:
+                  Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontSize: ratingFontSize,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textBlackColor,
+                  ) ??
+                  TextStyle(
+                    fontSize: ratingFontSize,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textBlackColor,
+                  ),
             ),
             if (year.isNotEmpty) ...[
-              const SizedBox(width: 10),
-              const Icon(Icons.calendar_today_rounded, size: 11),
-              const SizedBox(width: 3),
+              SizedBox(
+                width: getValueForScreenType(
+                  context: context,
+                  mobile: 10.0,
+                  tablet: 12.0,
+                ),
+              ),
+              Icon(Icons.calendar_today_rounded, size: smallIconSize),
+              SizedBox(
+                width: getValueForScreenType(
+                  context: context,
+                  mobile: 3.0,
+                  tablet: 4.0,
+                ),
+              ),
               Text(
                 year,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textBlackColor,
-                ),
+                style:
+                    Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: ratingFontSize,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textBlackColor,
+                    ) ??
+                    TextStyle(
+                      fontSize: ratingFontSize,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textBlackColor,
+                    ),
               ),
             ],
           ],
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: spacing1),
         Text(
           movie.overview,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11,
-            color: AppTheme.textBlackColor,
-            height: 1.4,
-          ),
+          style:
+              Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontSize: overviewFontSize,
+                color: AppTheme.textBlackColor,
+                height: 1.4,
+              ) ??
+              TextStyle(
+                fontSize: overviewFontSize,
+                color: AppTheme.textBlackColor,
+                height: 1.4,
+              ),
         ),
       ],
     );

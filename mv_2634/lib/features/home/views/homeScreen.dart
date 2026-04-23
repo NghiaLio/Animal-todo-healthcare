@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import 'package:mv_2634/widgets/common/app_top_bar.dart';
 import '../../../core/constant/assets_path.dart';
 import '../../../core/theme/theme.dart';
@@ -36,6 +37,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
+    final horizontalPadding = getValueForScreenType<double>(
+      context: context,
+      mobile: 16,
+      tablet: 32,
+    );
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       body: Column(
@@ -51,7 +58,11 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               icon: Icon(
                 Icons.settings,
-                size: 30,
+                size: getValueForScreenType(
+                  context: context,
+                  mobile: 30,
+                  tablet: 40,
+                ),
                 color: AppTheme.textWhiteColor,
               ),
             ),
@@ -61,8 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: horizontalPadding,
                     vertical: 8,
                   ),
                   child: WeekDayPicker(
@@ -80,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                   child: SizedBox(child: Image.asset(AssetsPath.group18343)),
                 ),
                 BlocListener<HomeBloc, HomeState>(

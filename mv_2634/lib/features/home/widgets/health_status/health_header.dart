@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/constant/assets_path.dart';
 import '../../../../widgets/common/app_action_button.dart';
@@ -43,7 +44,11 @@ class HealthHeader extends StatelessWidget {
               icon: Icons.add_circle_outline_rounded,
               labelSpacing: screenWidth * 0.02,
               // iconPosition: AppActionButtonIconPosition.trailing,
-              width: screenWidth * 0.3 - 5,
+              width: getValueForScreenType(
+                context: context,
+                mobile: screenWidth * 0.3 - 5,
+                tablet: screenWidth * 0.25 - 5,
+              ),
               padding: const EdgeInsets.symmetric(
                 horizontal: 4.0,
                 vertical: 4.0,
@@ -54,6 +59,11 @@ class HealthHeader extends StatelessWidget {
               textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppTheme.textWhiteColor,
                 fontWeight: FontWeight.w600,
+              ),
+              iconSize: getValueForScreenType(
+                context: context,
+                mobile: 18,
+                tablet: 27,
               ),
             ),
           ],

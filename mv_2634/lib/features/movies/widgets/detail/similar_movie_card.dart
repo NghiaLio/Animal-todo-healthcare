@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 
 import '../../../../core/constant/variable_environment.dart';
 import '../../../../core/theme/theme.dart';
@@ -20,47 +21,90 @@ class SimilarMovieCard extends StatelessWidget {
         ? movie.releaseDate!.substring(0, 4)
         : 'N/A';
 
+    final cardWidth = getValueForScreenType(
+      context: context,
+      mobile: 122.0,
+      tablet: 160.0,
+    );
+    final cardHeight = cardWidth * 1.375;
+    final titleFontSize = getValueForScreenType(
+      context: context,
+      mobile: 13.0,
+      tablet: 19.0,
+    );
+    final yearFontSize = getValueForScreenType(
+      context: context,
+      mobile: 12.0,
+      tablet: 18.0,
+    );
+    final spacing1 = getValueForScreenType(
+      context: context,
+      mobile: 8.0,
+      tablet: 10.0,
+    );
+    final spacing2 = getValueForScreenType(
+      context: context,
+      mobile: 2.0,
+      tablet: 3.0,
+    );
+
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
-        width: 122,
+        width: cardWidth,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: SizedBox(
-                height: 168,
-                width: 122,
+                height: cardHeight,
+                width: cardWidth,
                 child: MoviePoster(
                   imageUrl: posterUrl,
-                  width: 122,
-                  height: 168,
+                  width: cardWidth,
+                  height: cardHeight,
                   borderRadius: 12,
-                  placeholderIconSize: 34,
+                  placeholderIconSize: getValueForScreenType(
+                    context: context,
+                    mobile: 34.0,
+                    tablet: 44.0,
+                  ),
                   placeholderColor: const Color(0xFFE0E0E0),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: spacing1),
             Text(
               movie.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textBlackColor,
-              ),
+              style:
+                  Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: titleFontSize,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textBlackColor,
+                  ) ??
+                  TextStyle(
+                    fontSize: titleFontSize,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textBlackColor,
+                  ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: spacing2),
             Text(
               year,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFF7F7162),
-                fontWeight: FontWeight.w600,
-              ),
+              style:
+                  Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontSize: yearFontSize,
+                    color: const Color(0xFF7F7162),
+                    fontWeight: FontWeight.w600,
+                  ) ??
+                  TextStyle(
+                    fontSize: yearFontSize,
+                    color: const Color(0xFF7F7162),
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
           ],
         ),

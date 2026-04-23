@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import '../../../core/constant/assets_path.dart';
 import '../../../core/theme/theme.dart';
 import '../models/notificationItem.dart';
@@ -102,19 +103,25 @@ class _AddNotificationsState extends State<AddNotifications> {
     return showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text(
+        title: Text(
           'Confirm Delete',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Colors.red,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        content: const Text(
+        content: Text(
           'Are you sure you want to delete this notification?',
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
+            child: Text(
               'Cancel',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
           TextButton(
@@ -124,9 +131,12 @@ class _AddNotificationsState extends State<AddNotifications> {
               );
               Navigator.pop(context);
             },
-            child: const Text(
+            child: Text(
               'Delete',
-              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Colors.red,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -169,7 +179,11 @@ class _AddNotificationsState extends State<AddNotifications> {
           children: [
             AppTopBar(
               title: widget.isEdit ? 'Edit Notification' : 'Add Notification',
-              leadingSlotFactor: 0.09,
+              leadingSlotFactor: getValueForScreenType(
+                context: context,
+                mobile: 0.09,
+                tablet: 0.07,
+              ),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -208,13 +222,13 @@ class _AddNotificationsState extends State<AddNotifications> {
                                 bottomLeft: Radius.circular(8),
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Title',
-                              style: TextStyle(
-                                color: AppTheme.textBlackColor,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                             ),
                           ),
                           Expanded(
@@ -224,19 +238,19 @@ class _AddNotificationsState extends State<AddNotifications> {
                               ),
                               child: TextField(
                                 controller: _titleController,
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                   hintText: 'Vet Visit',
-                                  hintStyle: TextStyle(
-                                    color: Colors.black54,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  hintStyle: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(color: Colors.grey),
                                   border: InputBorder.none,
                                 ),
-                                style: const TextStyle(
-                                  color: AppTheme.textBlackColor,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16,
-                                ),
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                               ),
                             ),
                           ),
@@ -318,6 +332,11 @@ class _AddNotificationsState extends State<AddNotifications> {
   }
 
   Widget _buildIconItem(int index, double screenWidth) {
+    final size = getValueForScreenType(
+      context: context,
+      mobile: screenWidth * 0.14,
+      tablet: screenWidth * 0.1 - 10,
+    );
     bool isSelected = _selectedIndex == index;
     return GestureDetector(
       onTap: () {
@@ -327,8 +346,8 @@ class _AddNotificationsState extends State<AddNotifications> {
         log(_selectedIndex.toString());
       },
       child: Container(
-        height: screenWidth * 0.14,
-        width: screenWidth * 0.14,
+        height: size,
+        width: size,
         margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.015),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(

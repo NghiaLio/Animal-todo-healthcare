@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mv_2634/widgets/common/custom_snackbar.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constant/variable_environment.dart';
@@ -26,13 +27,17 @@ class MovieDetailScreen extends StatefulWidget {
 
 class _MovieDetailState extends State<MovieDetailScreen> {
   int _selectedTab = 0;
-  
-  void _playTrailer(String videoKey)async {
+
+  void _playTrailer(String videoKey) async {
     final youtubeUrl = VariableEnvironment.baseUrlYoutube;
     final url = Uri.parse('$youtubeUrl$videoKey');
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
       if (mounted) {
-        CustomSnackbar.show(context: context, message: 'Could not launch trailer.', isSuccess: false);
+        CustomSnackbar.show(
+          context: context,
+          message: 'Could not launch trailer.',
+          isSuccess: false,
+        );
       }
     }
   }
@@ -45,8 +50,7 @@ class _MovieDetailState extends State<MovieDetailScreen> {
       child: Scaffold(
         backgroundColor: AppTheme.secondBackgroundColor,
         body: BlocBuilder<MovieDetailBloc, MovieDetailsState>(
-          buildWhen: (previous, current) =>
-              previous.props != current.props,
+          buildWhen: (previous, current) => previous.props != current.props,
           builder: (context, state) {
             if (state is MovieDetailsLoading || state is MovieDetailsInitial) {
               return const MovieDetailLoadingView();
@@ -89,7 +93,11 @@ class _MovieDetailState extends State<MovieDetailScreen> {
               children: [
                 AppTopBar(
                   title: 'Movie Detail',
-                  leadingSlotFactor: 0.1,
+                  leadingSlotFactor: getValueForScreenType(
+                    context: context,
+                    mobile: 0.09,
+                    tablet: 0.07,
+                  ),
                   // The back button is handled by AppTopBar's default leading if available,
                   // or handled manually if AppTopBar supports it.
                 ),
@@ -111,7 +119,11 @@ class _MovieDetailState extends State<MovieDetailScreen> {
                           onPlayTrailer: () {
                             if (detail.keyVideo == null ||
                                 detail.keyVideo!.isEmpty) {
-                              CustomSnackbar.show(context: context, message: 'Trailer is not available.', isSuccess: false);
+                              CustomSnackbar.show(
+                                context: context,
+                                message: 'Trailer is not available.',
+                                isSuccess: false,
+                              );
                               return;
                             }
                             _playTrailer(detail.keyVideo!);
@@ -136,9 +148,13 @@ class _MovieDetailState extends State<MovieDetailScreen> {
                               detail.overview.isEmpty
                                   ? 'No description available.'
                                   : detail.overview,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppTheme.backgroundButtonColor,
-                                fontSize: 13,
+                                fontSize: getValueForScreenType(
+                                  context: context,
+                                  mobile: 13.0,
+                                  tablet: 20.0,
+                                ),
                                 height: 1.45,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -147,14 +163,18 @@ class _MovieDetailState extends State<MovieDetailScreen> {
                         ),
                       if (_selectedTab == 1)
                         if (detail.creditCast.isEmpty)
-                          const SliverToBoxAdapter(
+                          SliverToBoxAdapter(
                             child: Padding(
                               padding: EdgeInsets.fromLTRB(32, 16, 16, 28),
                               child: Text(
                                 'Cast information is not available.',
                                 style: TextStyle(
                                   color: AppTheme.backgroundButtonColor,
-                                  fontSize: 13,
+                                  fontSize: getValueForScreenType(
+                                    context: context,
+                                    mobile: 13.0,
+                                    tablet: 18.0,
+                                  ),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -178,24 +198,40 @@ class _MovieDetailState extends State<MovieDetailScreen> {
                                 );
                               }, childCount: detail.creditCast.length),
                               gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 4,
-                                    crossAxisSpacing: 12,
-                                    mainAxisSpacing: 16,
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: getValueForScreenType(
+                                      context: context,
+                                      mobile: 4,
+                                      tablet: 6,
+                                    ),
+                                    crossAxisSpacing: getValueForScreenType(
+                                      context: context,
+                                      mobile: 12.0,
+                                      tablet: 16.0,
+                                    ),
+                                    mainAxisSpacing: getValueForScreenType(
+                                      context: context,
+                                      mobile: 16.0,
+                                      tablet: 20.0,
+                                    ),
                                     childAspectRatio: 0.68,
                                   ),
                             ),
                           ),
                       if (_selectedTab == 2) ...[
                         if (state.similarMovies.isEmpty)
-                          const SliverToBoxAdapter(
+                          SliverToBoxAdapter(
                             child: Padding(
                               padding: EdgeInsets.fromLTRB(16, 6, 16, 28),
                               child: Text(
                                 'No similar movies found.',
                                 style: TextStyle(
                                   color: Color(0xFF7F7162),
-                                  fontSize: 13,
+                                  fontSize: getValueForScreenType(
+                                    context: context,
+                                    mobile: 13.0,
+                                    tablet: 18.0,
+                                  ),
                                 ),
                               ),
                             ),
@@ -205,7 +241,11 @@ class _MovieDetailState extends State<MovieDetailScreen> {
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(0, 18, 16, 10),
                               child: SizedBox(
-                                height: 250,
+                                height: getValueForScreenType(
+                                  context: context,
+                                  mobile: 250.0,
+                                  tablet: 350.0,
+                                ),
                                 child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
                                   padding: const EdgeInsets.fromLTRB(
@@ -215,8 +255,8 @@ class _MovieDetailState extends State<MovieDetailScreen> {
                                     28,
                                   ),
                                   itemCount: state.similarMovies.length,
-                                  separatorBuilder: (_, __) =>
-                                      const SizedBox(width: 12),
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(width: 12.0),
                                   itemBuilder: (context, index) {
                                     final movie = state.similarMovies[index];
                                     return SimilarMovieCard(
@@ -279,8 +319,12 @@ class _CastCard extends StatelessWidget {
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
+              style: TextStyle(
+                fontSize: getValueForScreenType(
+                  context: context,
+                  mobile: 11,
+                  tablet: 17,
+                ),
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textBlackColor,
                 height: 1.1,
