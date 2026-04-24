@@ -51,13 +51,13 @@ class MovieDetailLoadingView extends StatelessWidget {
           children: [
             // Header Stack skeleton
             SizedBox(
-              height: MediaQuery.of(context).size.height * 0.4,
+              height: MediaQuery.of(context).size.height * 0.32,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   // Backdrop placeholder
                   Positioned(
-                    top: headerHeight * 0.4 + 20,
+                    top: 0,
                     left: 25,
                     right: 25,
                     child: Container(
@@ -70,7 +70,7 @@ class MovieDetailLoadingView extends StatelessWidget {
                   ),
                   // Poster + Title area
                   Positioned(
-                    top: headerHeight + 30,
+                    top: headerHeight * 0.6 + 10,
                     left: 50,
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -110,7 +110,7 @@ class MovieDetailLoadingView extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height: MediaQuery.of(context).size.height * 0.08),
+            SizedBox(height: MediaQuery.of(context).size.height * 0.04),
             // Meta info lines (Year | Runtime etc)
             Padding(
               padding: EdgeInsets.symmetric(

@@ -49,9 +49,21 @@ class _MovieDetailState extends State<MovieDetailScreen> {
           MovieDetailBloc()..add(MovieDetailsLoadRequested(widget.movieId)),
       child: Scaffold(
         backgroundColor: AppTheme.secondBackgroundColor,
-        body: BlocBuilder<MovieDetailBloc, MovieDetailsState>(
-          buildWhen: (previous, current) => previous.props != current.props,
-          builder: (context, state) {
+        body: Column(
+          children: [
+            AppTopBar(
+              title: 'Movie Detail',
+              leadingSlotFactor: getValueForScreenType(
+                context: context,
+                mobile: 0.09,
+                tablet: 0.07,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: BlocBuilder<MovieDetailBloc, MovieDetailsState>(
+                buildWhen: (previous, current) => previous.props != current.props,
+                builder: (context, state) {
             if (state is MovieDetailsLoading || state is MovieDetailsInitial) {
               return const MovieDetailLoadingView();
             }
@@ -89,22 +101,8 @@ class _MovieDetailState extends State<MovieDetailScreen> {
                 ? 'Unknown'
                 : detail.getGenres();
 
-            return Column(
-              children: [
-                AppTopBar(
-                  title: 'Movie Detail',
-                  leadingSlotFactor: getValueForScreenType(
-                    context: context,
-                    mobile: 0.09,
-                    tablet: 0.07,
-                  ),
-                  // The back button is handled by AppTopBar's default leading if available,
-                  // or handled manually if AppTopBar supports it.
-                ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: CustomScrollView(
-                    slivers: [
+            return CustomScrollView(
+              slivers: [
                       SliverToBoxAdapter(
                         child: MovieDetailHeaderSection(
                           posterUrl: posterUrl,
@@ -278,11 +276,11 @@ class _MovieDetailState extends State<MovieDetailScreen> {
                           ),
                       ],
                     ],
-                  ),
-                ),
-              ],
-            );
-          },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -57,7 +57,7 @@ class _ChatBotViewState extends State<_ChatBotView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
+          0.0,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
         );
@@ -136,6 +136,7 @@ class _ChatBotViewState extends State<_ChatBotView> {
 
     return ListView.builder(
       controller: _scrollController,
+      reverse: true,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.symmetric(
         horizontal: horizontalPadding,
@@ -143,10 +144,16 @@ class _ChatBotViewState extends State<_ChatBotView> {
       ),
       itemCount: state.messages.length + (state.isTyping ? 1 : 0),
       itemBuilder: (context, index) {
-        if (state.isTyping && index == state.messages.length) {
-          return const ChatTypingIndicator();
+        if (state.isTyping) {
+          if (index == 0) {
+            return const ChatTypingIndicator();
+          }
+          final messageIndex = state.messages.length - index;
+          return ChatBubble(message: state.messages[messageIndex]);
         }
-        return ChatBubble(message: state.messages[index]);
+        
+        final messageIndex = state.messages.length - 1 - index;
+        return ChatBubble(message: state.messages[messageIndex]);
       },
     );
   }
