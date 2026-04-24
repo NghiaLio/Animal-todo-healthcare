@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import '../core/theme/theme.dart';
-import '../features/movies/views/movieScreen.dart';
+import '../features/media/views/media_preview_screen.dart';
 import '../core/utils/notificationService.dart';
 import '../features/home/views/homeScreen.dart';
 import '../features/todo/views/todoScreen.dart';
@@ -33,7 +33,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   static const List<String> _labels = [
     'Home',
     'Todo',
-    'Movies',
+    'Media',
     'ChatBot',
     'Notifications',
   ];
@@ -98,7 +98,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
         children: const [
           HomeScreen(),
           TodoScreen(),
-          MovieScreen(),
+          MediaPreviewScreen(),
           ChatBotScreen(),
           NotificationsScreen(),
         ],

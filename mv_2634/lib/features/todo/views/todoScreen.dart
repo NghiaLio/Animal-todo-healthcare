@@ -126,7 +126,7 @@ class _TodoScreenState extends State<TodoScreen> {
         left: screenWidth * 0.03,
         right: screenWidth * 0.03,
         top: screenHeight * 0.05,
-        bottom: 8,
+        bottom: 4,
       ),
       child: Stack(
         alignment: Alignment.center,
