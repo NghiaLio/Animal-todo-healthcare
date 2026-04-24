@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import '../../../widgets/common/app_top_bar.dart';
+
 import '../../../widgets/common/app_action_button.dart';
 
 import '../../../core/theme/theme.dart';
@@ -86,7 +86,7 @@ class _TodoScreenState extends State<TodoScreen> {
           final hasTasks = state.schedules.isNotEmpty;
           return Column(
             children: [
-              AppTopBar(title: 'Todo Schedule', leadingSlotFactor: 0),
+              _buildCustomHeader(context),
               Expanded(
                 child: Stack(
                   children: [
@@ -111,6 +111,52 @@ class _TodoScreenState extends State<TodoScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildCustomHeader(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return Container(
+      width: double.infinity,
+      color: AppTheme.primaryColor,
+      padding: EdgeInsets.only(
+        left: screenWidth * 0.03,
+        right: screenWidth * 0.03,
+        top: screenHeight * 0.05,
+        bottom: 8,
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Text(
+            'Todo Schedule',
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: AppTheme.textWhiteColor,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: PopupMenuButton<String>(
+              icon: const Icon(Icons.help_outline, color: Colors.white),
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              itemBuilder: (context) => [
+                _buildLegendItem('Overdue', const Color(0xFFC74545)),
+                _buildLegendItem('Ongoing', const Color(0xFF45C75E)),
+                _buildLegendItem('Upcoming', const Color(0xFF9C45C7)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -230,6 +276,34 @@ class _TodoScreenState extends State<TodoScreen> {
         onTap: _handleBulkDelete,
         backgroundColor: Colors.redAccent,
         padding: const EdgeInsets.symmetric(vertical: 10.0),
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _buildLegendItem(String text, Color color) {
+    final double size = getValueForScreenType(
+      context: context,
+      mobile: 16,
+      tablet: 24,
+    );
+    return PopupMenuItem<String>(
+      enabled: false,
+      child: Row(
+        children: [
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            text,
+            style: const TextStyle(
+              color: AppTheme.textBlackColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

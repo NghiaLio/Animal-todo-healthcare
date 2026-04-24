@@ -62,6 +62,25 @@ class _AddNotificationsState extends State<AddNotifications> {
     super.dispose();
   }
 
+  bool get _isPastNotification {
+    if (!widget.isEdit || widget.notification == null) return false;
+    try {
+      final now = DateTime.now();
+      final timeParts = widget.notification!.time.split(':');
+      final notifDate = DateTime.parse(widget.notification!.date);
+      final notifDateTime = DateTime(
+        notifDate.year,
+        notifDate.month,
+        notifDate.day,
+        int.parse(timeParts[0]),
+        int.parse(timeParts[1]),
+      );
+      return now.isAfter(notifDateTime);
+    } catch (e) {
+      return false;
+    }
+  }
+
   bool _validateInformation(BuildContext context) {
     // Validate title
     if (_titleController.text.trim().isEmpty) {
@@ -294,18 +313,19 @@ class _AddNotificationsState extends State<AddNotifications> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Expanded(
-                            child: AppActionButton(
-                              label: widget.isEdit ? 'Update' : 'Save',
-                              onTap: () => _onSave(context),
-                              backgroundColor: AppTheme.backgroundButtonColor,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 5.0,
+                          if (!_isPastNotification)
+                            Expanded(
+                              child: AppActionButton(
+                                label: widget.isEdit ? 'Update' : 'Save',
+                                onTap: () => _onSave(context),
+                                backgroundColor: AppTheme.backgroundButtonColor,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 5.0,
+                                ),
                               ),
                             ),
-                          ),
                           if (widget.isEdit) ...[
-                            const SizedBox(width: 16),
+                            if (!_isPastNotification) const SizedBox(width: 16),
                             Expanded(
                               child: AppActionButton(
                                 label: 'Delete',
@@ -339,12 +359,14 @@ class _AddNotificationsState extends State<AddNotifications> {
     );
     bool isSelected = _selectedIndex == index;
     return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedIndex = index;
-        });
-        log(_selectedIndex.toString());
-      },
+      onTap: _isPastNotification
+          ? null
+          : () {
+              setState(() {
+                _selectedIndex = index;
+              });
+              log(_selectedIndex.toString());
+            },
       child: Container(
         height: size,
         width: size,

@@ -67,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             actionSlotFactor: 0.1,
+            verticalPaddingFactor: 0.05,
           ),
           SingleChildScrollView(
             child: Column(

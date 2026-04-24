@@ -8,7 +8,24 @@ class TodoScheduleItem {
   final String title;
   final String location;
   final String owner;
-  final Color cardColor;
+
+  Color get cardColor {
+    try {
+      final now = DateTime.now();
+      final start = DateTime.parse('$date $startTime:00');
+      final end = DateTime.parse('$date $endTime:00');
+      
+      if (now.isAfter(end)) {
+        return const Color(0xFFC74545); // Red
+      } else if (now.isBefore(start)) {
+        return const Color(0xFF9C45C7); // Purple
+      } else {
+        return const Color(0xFF45C75E); // Green
+      }
+    } catch (e) {
+      return const Color(0xFF459CC7);
+    }
+  }
 
   const TodoScheduleItem({
     this.id,
@@ -18,7 +35,6 @@ class TodoScheduleItem {
     required this.title,
     required this.location,
     required this.owner,
-    required this.cardColor,
   });
 
   TodoScheduleItem copyWith({
@@ -29,7 +45,6 @@ class TodoScheduleItem {
     String? title,
     String? location,
     String? owner,
-    Color? cardColor,
   }) {
     return TodoScheduleItem(
       id: id ?? this.id,
@@ -39,7 +54,6 @@ class TodoScheduleItem {
       title: title ?? this.title,
       location: location ?? this.location,
       owner: owner ?? this.owner,
-      cardColor: cardColor ?? this.cardColor,
     );
   }
 
@@ -52,7 +66,6 @@ class TodoScheduleItem {
       title: json['title'],
       location: json['location'],
       owner: json['owner'],
-      cardColor: Color(json['cardColor']),
     );
   }
 

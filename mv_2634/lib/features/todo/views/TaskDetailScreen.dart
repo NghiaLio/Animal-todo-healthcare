@@ -1,11 +1,9 @@
 // ignore_for_file: curly_braces_in_flow_control_structures
 
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mv_2634/widgets/common/custom_snackbar.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import 'package:share_plus/share_plus.dart';
 import '../widgets/info_row_widget.dart';
 import '../widgets/set_time_card_widget.dart';
 import 'todoScreen.dart';
@@ -123,19 +121,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     }
   }
 
-  static const List<Color> _availableColors = [
-    Color(0xFF7BC71F),
-    Color(0xFF45C75E),
-    Color(0xFFC7A11F),
-    Color(0xFF459CC7),
-    Color(0xFFC74545),
-    Color(0xFF9C45C7),
-  ];
-
   void _handleSave() {
-    Color selectedColor =
-        widget.task?.cardColor ??
-        _availableColors[Random().nextInt(_availableColors.length)];
 
     final task = TodoScheduleItem(
       id: widget.task?.id,
@@ -145,7 +131,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       date: _selectedDate.toIso8601String().split('T')[0],
       startTime: _formatTo24h(_startHour, _startMinute, _isStartAm),
       endTime: _formatTo24h(_endHour, _endMinute, _isEndAm),
-      cardColor: selectedColor,
     );
 
     if (_currentType == TypeScreenTodo.add) {
@@ -212,24 +197,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     return true;
   }
 
-  void _shareTask(BuildContext context) async {
-    try {
-      await Share.share(
-        'Check out this task in my Pet Manager App:\n\n${widget.task?.title}',
-        subject: 'Pet Manager App',
-      );
-    } catch (e) {
-      if (context.mounted) {
-        CustomSnackbar.show(
-          context: context,
-          message: 'Error sharing task: $e',
-          isSuccess: false,
-          duration: const Duration(seconds: 2),
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -294,24 +261,17 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 if (_currentType == TypeScreenTodo.details) ...[
-                  AppActionButton(
-                    label: 'Share',
-                    onTap: () {
-                      _shareTask(context);
-                    },
-                    width: screenWidth * 0.4,
-                    backgroundColor: AppTheme.backgroundButtonColor,
-                  ),
-                  AppActionButton(
-                    label: 'Edit',
-                    onTap: () {
-                      setState(() {
-                        _currentType = TypeScreenTodo.edit;
-                      });
-                    },
-                    width: screenWidth * 0.4,
-                    backgroundColor: AppTheme.backgroundButtonColor,
-                  ),
+                  if (widget.task?.cardColor != const Color(0xFFC74545))
+                    AppActionButton(
+                      label: 'Edit',
+                      onTap: () {
+                        setState(() {
+                          _currentType = TypeScreenTodo.edit;
+                        });
+                      },
+                      width: screenWidth * 0.85,
+                      backgroundColor: AppTheme.backgroundButtonColor,
+                    ),
                 ] else ...[
                   AppActionButton(
                     label: 'Save',

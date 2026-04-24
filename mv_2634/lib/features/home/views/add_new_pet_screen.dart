@@ -75,6 +75,7 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
 
   @override
   void dispose() {
+    FocusManager.instance.primaryFocus?.unfocus();
     _nameController.dispose();
     _breedController.dispose();
     _weightController.dispose();
@@ -127,7 +128,7 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                const AddNewPetAppBar(),
+                AddNewPetAppBar(isEdit: widget.initialPet != null),
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.symmetric(

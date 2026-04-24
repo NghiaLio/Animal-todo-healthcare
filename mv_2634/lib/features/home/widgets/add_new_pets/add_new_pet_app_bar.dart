@@ -5,7 +5,8 @@ import '../../../../core/theme/theme.dart';
 import '../../../../widgets/common/custom_back_button.dart';
 
 class AddNewPetAppBar extends StatelessWidget {
-  const AddNewPetAppBar({super.key});
+  final bool isEdit;
+  const AddNewPetAppBar({super.key, this.isEdit = false});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +31,10 @@ class AddNewPetAppBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             CustomBackButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                Navigator.of(context).pop();
+              },
               size: getValueForScreenType(
                 context: context,
                 mobile: screenWidth * 0.085,
@@ -38,7 +42,7 @@ class AddNewPetAppBar extends StatelessWidget {
               ),
             ),
             Text(
-              'Add New Pet',
+              isEdit ? 'Edit Pet' : 'Add New Pet',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: AppTheme.textWhiteColor,
                 fontWeight: FontWeight.w800,
