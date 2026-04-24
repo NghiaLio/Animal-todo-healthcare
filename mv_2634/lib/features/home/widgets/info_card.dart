@@ -372,6 +372,7 @@ class _HealthStatusList extends StatelessWidget {
             ? visibleTasks
                   .map(
                     (status) => _HealthStatusItem(
+                      isCompleted: status.isCompleted,
                       status: status.title,
                       screenWidth: screenWidth,
                       screenHeight: screenHeight,
@@ -401,11 +402,13 @@ class _HealthStatusList extends StatelessWidget {
 
 class _HealthStatusItem extends StatelessWidget {
   const _HealthStatusItem({
+    required this.isCompleted,
     required this.status,
     required this.screenWidth,
     required this.screenHeight,
   });
 
+  final bool isCompleted;
   final String status;
   final double screenWidth;
   final double screenHeight;
@@ -419,8 +422,8 @@ class _HealthStatusItem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Image.asset(
-            AssetsPath.unChecked,
-            height: screenHeight * 0.015,
+            isCompleted ? AssetsPath.checked : AssetsPath.unChecked,
+            height: isCompleted ? screenHeight * 0.02 : screenHeight * 0.015,
             fit: BoxFit.cover,
           ),
           SizedBox(width: screenWidth * 0.015),

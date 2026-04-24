@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:flutter_timezone/flutter_timezone.dart';
 
 class Time {
   final int hour;
@@ -36,15 +38,15 @@ class NotificationService {
   Future<void> initialize() async {
     tz.initializeTimeZones();
     try {
-      // Set timezone to New York, US
-      tz.setLocalLocation(tz.getLocation('America/New_York'));
+      final String timeZoneName =
+          (await FlutterTimezone.getLocalTimezone()).identifier;
+      tz.setLocalLocation(tz.getLocation(timeZoneName));
+      log("Local timezone: $timeZoneName");
     } catch (_) {
       // Fallback in case timezone lookup fails
       tz.setLocalLocation(tz.UTC);
       if (kDebugMode) {
-        print(
-          '[NotificationService] Failed to set New York timezone, using UTC.',
-        );
+        print('[NotificationService] Failed to set local timezone, using UTC.');
       }
     }
 

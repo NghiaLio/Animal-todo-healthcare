@@ -3,6 +3,7 @@ import 'package:responsive_builder/responsive_builder.dart';
 import '../../../core/constant/assets_path.dart';
 import '../../../core/theme/theme.dart';
 import '../models/chatMessage.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;
@@ -62,14 +63,30 @@ class ChatBubble extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Text(
-                message.text,
-                style: TextStyle(
-                  fontSize: textFontSize,
-                  height: 1.5,
-                  color: isUser ? Colors.white : AppTheme.textBlackColor,
-                ),
-              ),
+              child: isUser
+                  ? Text(
+                      message.text,
+                      style: TextStyle(
+                        fontSize: textFontSize,
+                        height: 1.5,
+                        color: Colors.white,
+                      ),
+                    )
+                  : MarkdownBody(
+                      data: message.text,
+                      shrinkWrap: true,
+                      styleSheet: MarkdownStyleSheet(
+                        p: TextStyle(
+                          fontSize: textFontSize,
+                          height: 1.5,
+                          color: AppTheme.textBlackColor,
+                        ),
+                        listBullet: TextStyle(
+                          fontSize: textFontSize,
+                          color: AppTheme.textBlackColor,
+                        ),
+                      ),
+                    ),
             ),
           ),
           if (isUser) UserAvatar(),

@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:timezone/timezone.dart' as tz;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/notification_repository.dart';
@@ -129,7 +130,16 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
         minute,
       );
 
-      if (scheduledDate.isAfter(DateTime.now())) {
+      final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
+      final tz.TZDateTime tzScheduledDate = tz.TZDateTime.from(
+        scheduledDate,
+        tz.local,
+      );
+      log('tzScheduledDate: $tzScheduledDate');
+      log('now: $now');
+      log('now: ${now.timeZoneOffset}');
+
+      if (tzScheduledDate.isAfter(now)) {
         await NotificationService.instance.scheduleNotification(
           id: item.id,
           title: item.title,

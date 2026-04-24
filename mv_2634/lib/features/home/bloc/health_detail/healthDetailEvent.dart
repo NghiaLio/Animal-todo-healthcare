@@ -43,3 +43,13 @@ class DeleteTodoTaskEvent extends HealthDetailEvent {
   @override
   List<Object?> get props => [index];
 }
+
+class UpdateTodoTaskEvent extends HealthDetailEvent {
+  final int index;
+  final String newTitle;
+
+  const UpdateTodoTaskEvent({required this.index, required this.newTitle});
+
+  @override
+  List<Object?> get props => [index, newTitle];
+}

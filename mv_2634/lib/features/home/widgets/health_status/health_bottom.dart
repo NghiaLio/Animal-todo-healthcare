@@ -121,13 +121,22 @@ class _BottomHealthState extends State<BottomHealth> {
 
   Future<void> _showAddTodoDialog(
     double screenWidth,
-    double screenHeight,
-  ) async {
-    _addTodoController.clear();
+    double screenHeight, {
+    int? todoIndex,
+    String? initialTitle,
+  }) async {
+    if (initialTitle != null) {
+      _addTodoController.text = initialTitle;
+    } else {
+      _addTodoController.clear();
+    }
     final healthDetailBloc = context.read<HealthDetailBloc>();
     String? validationMessage;
     final existingTitles = healthDetailBloc.state.todoList
-        .map((todo) => todo.title)
+        .asMap()
+        .entries
+        .where((entry) => entry.key != todoIndex)
+        .map((entry) => entry.value.title)
         .toList();
 
     final newTodo = await showDialog<String>(
@@ -175,7 +184,9 @@ class _BottomHealthState extends State<BottomHealth> {
                             context: context,
                             screenWidth: screenWidth * 0.8,
                             screenHeight: screenHeight,
-                            title: 'Add To-Dos',
+                            title: todoIndex != null
+                                ? 'Update To-Dos'
+                                : 'Add To-Dos',
                             topPaddingFactor: 0.01,
                           ),
                         ),
@@ -210,11 +221,20 @@ class _BottomHealthState extends State<BottomHealth> {
                           });
                           return;
                         }
-                        healthDetailBloc.add(
-                          AddTodoTaskEvent(
-                            title: _addTodoController.text.trim(),
-                          ),
-                        );
+                        if (todoIndex != null) {
+                          healthDetailBloc.add(
+                            UpdateTodoTaskEvent(
+                              index: todoIndex,
+                              newTitle: _addTodoController.text.trim(),
+                            ),
+                          );
+                        } else {
+                          healthDetailBloc.add(
+                            AddTodoTaskEvent(
+                              title: _addTodoController.text.trim(),
+                            ),
+                          );
+                        }
                         Navigator.of(
                           dialogContext,
                         ).pop(_addTodoController.text.trim());
@@ -274,11 +294,20 @@ class _BottomHealthState extends State<BottomHealth> {
                           });
                           return;
                         }
-                        healthDetailBloc.add(
-                          AddTodoTaskEvent(
-                            title: _addTodoController.text.trim(),
-                          ),
-                        );
+                        if (todoIndex != null) {
+                          healthDetailBloc.add(
+                            UpdateTodoTaskEvent(
+                              index: todoIndex,
+                              newTitle: _addTodoController.text.trim(),
+                            ),
+                          );
+                        } else {
+                          healthDetailBloc.add(
+                            AddTodoTaskEvent(
+                              title: _addTodoController.text.trim(),
+                            ),
+                          );
+                        }
                         Navigator.of(
                           dialogContext,
                         ).pop(_addTodoController.text.trim());
@@ -440,62 +469,59 @@ class _BottomHealthState extends State<BottomHealth> {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
+                                GestureDetector(
+                                  behavior: HitTestBehavior.translucent,
+                                  onTap: () => _toggleTodoCheck(index),
+                                  child: Padding(
+                                    padding: EdgeInsets.only(
+                                      bottom: screenHeight * 0.0015,
+                                    ),
+                                    child: Image.asset(
+                                      isChecked
+                                          ? AssetsPath.checked
+                                          : AssetsPath.unChecked,
+                                      width:
+                                          screenWidth *
+                                          (isChecked ? 0.068 : 0.052),
+                                      height:
+                                          screenWidth *
+                                          (isChecked ? 0.068 : 0.052),
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: screenWidth * 0.014),
                                 Expanded(
                                   child: GestureDetector(
                                     behavior: HitTestBehavior.translucent,
-                                    onTap: () => _toggleTodoCheck(index),
-                                    child: Row(
+                                    onTap: () => _showAddTodoDialog(
+                                      screenWidth,
+                                      screenHeight,
+                                      todoIndex: index,
+                                      initialTitle: todo.title,
+                                    ),
+                                    child: Column(
                                       crossAxisAlignment:
-                                          CrossAxisAlignment.center,
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Padding(
-                                          padding: EdgeInsets.only(
-                                            bottom: screenHeight * 0.0015,
-                                          ),
-                                          child: Image.asset(
-                                            isChecked
-                                                ? AssetsPath.checked
-                                                : AssetsPath.unChecked,
-                                            width:
-                                                screenWidth *
-                                                (isChecked ? 0.068 : 0.052),
-                                            height:
-                                                screenWidth *
-                                                (isChecked ? 0.068 : 0.052),
-                                            fit: BoxFit.contain,
-                                          ),
+                                        Text(
+                                          todo.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w500,
+                                                color: AppTheme.textBlackColor,
+                                              ),
                                         ),
-                                        SizedBox(width: screenWidth * 0.014),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                todo.title,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodySmall
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      color: AppTheme
-                                                          .textBlackColor,
-                                                    ),
-                                              ),
-                                              SizedBox(
-                                                height: screenHeight * 0.006,
-                                              ),
-                                              Container(
-                                                width: double.infinity,
-                                                height: 1,
-                                                color: AppTheme.textBlackColor
-                                                    .withOpacity(0.35),
-                                              ),
-                                            ],
-                                          ),
+                                        SizedBox(height: screenHeight * 0.006),
+                                        Container(
+                                          width: double.infinity,
+                                          height: 1,
+                                          color: AppTheme.textBlackColor
+                                              .withOpacity(0.35),
                                         ),
                                       ],
                                     ),

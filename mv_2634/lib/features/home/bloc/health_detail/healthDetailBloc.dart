@@ -17,6 +17,7 @@ class HealthDetailBloc extends Bloc<HealthDetailEvent, HealthDetailState> {
     on<AddTodoTaskEvent>(_onAddTodoTask);
     on<ToggleTodoTaskEvent>(_onToggleTodoTask);
     on<DeleteTodoTaskEvent>(_onDeleteTodoTask);
+    on<UpdateTodoTaskEvent>(_onUpdateTodoTask);
   }
 
   Future<void> _onLoadTodoTasks(
@@ -178,6 +179,49 @@ class HealthDetailBloc extends Bloc<HealthDetailEvent, HealthDetailState> {
         state.copyWith(
           isLoading: false,
           errorMessage: 'Failed to delete todo task: $e',
+        ),
+      );
+    }
+  }
+
+  Future<void> _onUpdateTodoTask(
+    UpdateTodoTaskEvent event,
+    Emitter<HealthDetailState> emit,
+  ) async {
+    final animalId = state.animalId;
+    final selectedDay = state.selectedDay;
+    if (animalId == null ||
+        selectedDay == null ||
+        state.isLoading ||
+        event.index < 0 ||
+        event.index >= state.todoList.length) {
+      return;
+    }
+
+    final currentTodo = state.todoList[event.index];
+    final taskId = currentTodo.taskId;
+    if (taskId == null) {
+      return;
+    }
+
+    try {
+      emit(state.copyWith(isLoading: true, errorMessage: null));
+      await todoTaskRepository.updateTodoTask(
+        taskId,
+        currentTodo.copyWith(title: event.newTitle),
+      );
+      final todos = await todoTaskRepository.fetchTodoTasksByDay(
+        animalId,
+        selectedDay,
+      );
+      emit(
+        state.copyWith(todoList: todos, isLoading: false, errorMessage: null),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to update todo task: $e',
         ),
       );
     }
