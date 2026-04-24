@@ -23,7 +23,7 @@ class PetAvatarList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final listHeight = screenHeight * 0.07 + 10;
+    final listHeight = screenHeight * 0.07 + 25;
 
     return SizedBox(
       height: listHeight,

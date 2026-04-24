@@ -167,7 +167,7 @@ class _MovieSearchBarState extends State<MovieSearchBar> {
                   contentPadding: EdgeInsets.symmetric(
                     vertical: getValueForScreenType(
                       context: context,
-                      mobile: 12.0,
+                      mobile: 15.0,
                       tablet: 14.0,
                     ),
                   ),

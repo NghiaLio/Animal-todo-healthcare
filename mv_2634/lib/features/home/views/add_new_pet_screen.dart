@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/constant/add_new_pet_constants.dart';
 import '../bloc/homeBloc.dart';
 import '../bloc/homeEvent.dart';
 import '../bloc/homeState.dart';
@@ -455,18 +456,21 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
       return;
     }
 
+    final breedValue = _breedController.text.trim().isEmpty
+        ? AddNewPetDefaults.defaultBreed
+        : _breedController.text.trim();
     final animal = Animal(
       id: widget.initialPet?.id ?? 0,
       name: _nameController.text.trim(),
       sex: _selectedSex,
       imageUrl: _selectedImagePath ?? widget.initialPet?.imageUrl ?? '',
       type: animalTypeFromLabel(_selectedAnimalType),
-      breed: _breedController.text.trim(),
+      breed: breedValue,
       dateOfBirth:
           _parseInputDate(_dateOfBirthController.text) ?? DateTime.now(),
       weight:
           double.tryParse(
-            _weightController.text.replaceAll(RegExp(r'[^0-9\.]'), ''),
+            _weightController.text.replaceAll(RegExp(r'[^0-9\. ]'), ''),
           ) ??
           0,
       allergies: _allergyController.text.trim().isEmpty

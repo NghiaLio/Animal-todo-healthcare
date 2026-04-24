@@ -35,12 +35,12 @@ class MoviePoster extends StatelessWidget {
             fit: fit,
             width: width ?? double.infinity,
             height: height ?? double.infinity,
-            placeholder: (_, __) => Shimmer.fromColors(
+            placeholder: (_, _) => Shimmer.fromColors(
               baseColor: shimmerBaseColor,
               highlightColor: shimmerHighlightColor,
               child: Container(color: Colors.white),
             ),
-            errorWidget: (_, __, ___) => _placeholder(),
+            errorWidget: (_, _, _) => _placeholder(),
           );
 
     final wrappedChild = width != null || height != null
