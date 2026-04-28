@@ -114,8 +114,8 @@ class _MediaViewState extends State<_MediaView>
       padding: EdgeInsets.only(
         left: screenWidth * 0.03,
         right: screenWidth * 0.03,
-        top: screenHeight * 0.05,
-        bottom: 4,
+        top: screenHeight * 0.06,
+        bottom: 6,
       ),
       alignment: Alignment.center,
       child: DropdownButtonHideUnderline(

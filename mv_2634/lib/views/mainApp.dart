@@ -27,7 +27,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     Icons.checklist_rounded,
     Icons.movie_sharp,
     Icons.smart_toy,
-    Icons.notifications,
+    Icons.mood,
   ];
 
   static const List<String> _labels = [
@@ -35,7 +35,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     'Todo',
     'Media',
     'ChatBot',
-    'Notifications',
+    'Mood Pet',
   ];
 
   @override

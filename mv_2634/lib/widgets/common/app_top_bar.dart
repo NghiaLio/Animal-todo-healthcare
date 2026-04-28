@@ -7,6 +7,7 @@ class AppTopBar extends StatelessWidget {
   const AppTopBar({
     super.key,
     required this.title,
+    this.leading,
     this.action,
     this.onBackPressed,
     this.backgroundColor = AppTheme.primaryColor,
@@ -20,6 +21,7 @@ class AppTopBar extends StatelessWidget {
 
   final String title;
   final Widget? action;
+  final Widget? leading;
   final VoidCallback? onBackPressed;
   final Color backgroundColor;
   final Color titleColor;
@@ -44,14 +46,14 @@ class AppTopBar extends StatelessWidget {
         left: screenWidth * horizontalPaddingFactor,
         right: screenWidth * horizontalPaddingFactor,
         top: screenHeight * verticalPaddingFactor,
-        bottom: 12,
+        bottom: 6,
       ),
       child: Stack(
         alignment: Alignment.center,
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: CustomBackButton(
+            child: leading ?? CustomBackButton(
               size: leadingSlotWidth,
               onPressed: onBackPressed,
             ),

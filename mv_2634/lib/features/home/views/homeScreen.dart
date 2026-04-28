@@ -5,6 +5,7 @@ import 'package:mv_2634/widgets/common/app_top_bar.dart';
 import '../../../core/constant/assets_path.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/utils/animal_type_utils.dart';
+import '../../notifications/views/notificationsScreen.dart';
 import '../../settings/settingScreen.dart';
 import 'add_new_pet_screen.dart';
 import '../../../widgets/common/weakDayPicker.dart';
@@ -49,6 +50,23 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           AppTopBar(
             title: '',
+            verticalPaddingFactor: 0.05,
+            
+            leading: IconButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                );
+              },
+              icon: Icon(
+                Icons.notifications,
+                size: getValueForScreenType(
+                  context: context,
+                  mobile: 30,
+                  tablet: 40,
+                ),
+                color: AppTheme.textWhiteColor,
+              ),),
             leadingSlotFactor: 0,
             action: IconButton(
               onPressed: () {
@@ -67,7 +85,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             actionSlotFactor: 0.1,
-            verticalPaddingFactor: 0.05,
           ),
           SingleChildScrollView(
             child: Column(

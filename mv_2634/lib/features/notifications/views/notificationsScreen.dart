@@ -84,12 +84,17 @@ class NotificationsScreen extends StatelessWidget {
   Widget _buildHeader(BuildContext context, double screenWidth) {
     return AppTopBar(
       title: 'Notifications',
-      leadingSlotFactor: 0,
+      leadingSlotFactor: getValueForScreenType(
+        context: context,
+        mobile: 0.09,
+        tablet: 0.07,
+      ),
       actionSlotFactor: getValueForScreenType(
         context: context,
         mobile: 0.3,
         tablet: 0.2,
       ),
+
       action: GestureDetector(
         onTap: () {
           Navigator.push(
