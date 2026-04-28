@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mv_2634/widgets/common/custom_back_button.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 
 import '../../../core/theme/theme.dart';
@@ -19,14 +20,29 @@ import 'media_detail_screen.dart';
 // ── Entry point ──────────────────────────────────────────────────────────────
 
 class MediaPreviewScreen extends StatelessWidget {
-  const MediaPreviewScreen({super.key});
+  final String? type;
+  final String? moodText;
+  final int? movieGenreId;
+  final int? tvGenreId;
+  const MediaPreviewScreen({
+    super.key,
+    this.type,
+    this.moodText,
+    this.movieGenreId,
+    this.tvGenreId,
+  });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
           MoviesBloc(movieRepo: MovieRepoImpl())..add(MoviesInitEvent()),
-      child: const _MediaView(),
+      child: _MediaView(
+        type: type,
+        moodText: moodText,
+        movieGenreId: movieGenreId,
+        tvGenreId: tvGenreId,
+      ),
     );
   }
 }
@@ -34,7 +50,16 @@ class MediaPreviewScreen extends StatelessWidget {
 // ── Main View ────────────────────────────────────────────────────────────────
 
 class _MediaView extends StatefulWidget {
-  const _MediaView();
+  final String? type;
+  final String? moodText;
+  final int? movieGenreId;
+  final int? tvGenreId;
+  const _MediaView({
+    this.type,
+    this.moodText,
+    this.movieGenreId,
+    this.tvGenreId,
+  });
 
   @override
   State<_MediaView> createState() => _MediaViewState();
@@ -49,10 +74,14 @@ class _MediaViewState extends State<_MediaView>
 
   @override
   bool get wantKeepAlive => true;
+  late bool _isMoodMedia;
 
   @override
   void initState() {
     super.initState();
+    _isMoodMedia = widget.type == 'mood';
+    log('Mood movie genre: ${widget.movieGenreId ?? 0}');
+    log('Mood tv genre: ${widget.tvGenreId ?? 0}');
     _scrollController.addListener(_onScroll);
   }
 
@@ -96,10 +125,8 @@ class _MediaViewState extends State<_MediaView>
   void _openMovieDetail(int movieId) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => MediaDetailScreen(
-          movieId: movieId,
-          movieType: _selectedType,
-        ),
+        builder: (_) =>
+            MediaDetailScreen(movieId: movieId, movieType: _selectedType),
       ),
     );
   }
@@ -118,38 +145,49 @@ class _MediaViewState extends State<_MediaView>
         bottom: 6,
       ),
       alignment: Alignment.center,
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: _selectedType,
-          isDense: true,
-          alignment: Alignment.center,
-          icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
-          dropdownColor: AppTheme.primaryColor,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: AppTheme.textWhiteColor,
-            fontWeight: FontWeight.w800,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          _isMoodMedia
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: CustomBackButton(size: 32),
+                )
+              : const SizedBox.shrink(),
+          DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: _selectedType,
+              isDense: true,
+              alignment: Alignment.center,
+              icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
+              dropdownColor: AppTheme.primaryColor,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: AppTheme.textWhiteColor,
+                fontWeight: FontWeight.w800,
+              ),
+              borderRadius: BorderRadius.circular(20),
+              items: const [
+                DropdownMenuItem(
+                  value: 'Animal Movie',
+                  child: Text('Animal Movie'),
+                ),
+                DropdownMenuItem(
+                  value: 'Animal TVShow',
+                  child: Text('Animal TVShow'),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() {
+                    _selectedType = value;
+                  });
+                  context.read<MoviesBloc>().add(MoviesChangeTypeEvent(value));
+                  log('Selected Type: $value');
+                }
+              },
+            ),
           ),
-          borderRadius: BorderRadius.circular(20),
-          items: const [
-            DropdownMenuItem(
-              value: 'Animal Movie',
-              child: Text('Animal Movie'),
-            ),
-            DropdownMenuItem(
-              value: 'Animal TVShow',
-              child: Text('Animal TVShow'),
-            ),
-          ],
-          onChanged: (value) {
-            if (value != null) {
-              setState(() {
-                _selectedType = value;
-              });
-              context.read<MoviesBloc>().add(MoviesChangeTypeEvent(value));
-              log('Selected Type: $value');
-            }
-          },
-        ),
+        ],
       ),
     );
   }
@@ -160,45 +198,54 @@ class _MediaViewState extends State<_MediaView>
     return Scaffold(
       backgroundColor: AppTheme.secondBackgroundColor,
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildCustomHeader(context),
+          _isMoodMedia
+              ? _TextMoodView(moodText: widget.moodText)
+              : const SizedBox.shrink(),
           // ── Search + Filter bar ──
-          BlocBuilder<MoviesBloc, MoviesState>(
-            buildWhen: (p, c) =>
-                (p is MoviesLoaded) != (c is MoviesLoaded) ||
-                (c is MoviesLoaded &&
-                    p is MoviesLoaded &&
-                    p.activeFilter != c.activeFilter),
-            builder: (ctx, state) {
-              final filter = state is MoviesLoaded
-                  ? state.activeFilter
-                  : const FilterMovie();
-              return MediaSearchBar(
-                isSearching: _isSearching,
-                hasActiveFilter: filter.isActive,
-                onSearch: _onSearch,
-                onClear: _onClearSearch,
-                onFilterTap: () => _onFilterTap(filter),
-              );
-            },
-          ),
+          _isMoodMedia
+              ? const SizedBox.shrink()
+              : BlocBuilder<MoviesBloc, MoviesState>(
+                  buildWhen: (p, c) =>
+                      (p is MoviesLoaded) != (c is MoviesLoaded) ||
+                      (c is MoviesLoaded &&
+                          p is MoviesLoaded &&
+                          p.activeFilter != c.activeFilter),
+                  builder: (ctx, state) {
+                    final filter = state is MoviesLoaded
+                        ? state.activeFilter
+                        : const FilterMovie();
+                    return MediaSearchBar(
+                      isSearching: _isSearching,
+                      hasActiveFilter: filter.isActive,
+                      onSearch: _onSearch,
+                      onClear: _onClearSearch,
+                      onFilterTap: () => _onFilterTap(filter),
+                    );
+                  },
+                ),
           // ── Active filter chips ──
-          BlocBuilder<MoviesBloc, MoviesState>(
-            buildWhen: (p, c) =>
-                p is MoviesLoaded &&
-                c is MoviesLoaded &&
-                p.activeFilter != c.activeFilter,
-            builder: (ctx, state) {
-              if (state is! MoviesLoaded || !state.activeFilter.isActive) {
-                return const SizedBox.shrink();
-              }
-              return _ActiveFilterChips(
-                filter: state.activeFilter,
-                onClear: () =>
-                    ctx.read<MoviesBloc>().add(MoviesClearFilterEvent()),
-              );
-            },
-          ),
+          _isMoodMedia
+              ? const SizedBox.shrink()
+              : BlocBuilder<MoviesBloc, MoviesState>(
+                  buildWhen: (p, c) =>
+                      p is MoviesLoaded &&
+                      c is MoviesLoaded &&
+                      p.activeFilter != c.activeFilter,
+                  builder: (ctx, state) {
+                    if (state is! MoviesLoaded ||
+                        !state.activeFilter.isActive) {
+                      return const SizedBox.shrink();
+                    }
+                    return _ActiveFilterChips(
+                      filter: state.activeFilter,
+                      onClear: () =>
+                          ctx.read<MoviesBloc>().add(MoviesClearFilterEvent()),
+                    );
+                  },
+                ),
           // ── Body content ──
           Expanded(
             child: BlocConsumer<MoviesBloc, MoviesState>(
@@ -613,6 +660,28 @@ class _EmptyState extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TextMoodView extends StatelessWidget {
+  final String? moodText;
+  const _TextMoodView({super.key, this.moodText});
+
+  @override
+  Widget build(BuildContext context) {
+    final displayText = (moodText ?? '').trim().isNotEmpty
+        ? moodText!
+        : 'This is the mood media preview screen.';
+    return Padding(
+      padding: const EdgeInsets.all(10.0),
+      child: Text(
+        '$displayText. Let\'s watch something that matches this vibe!',
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: AppTheme.backgroundButtonColor,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

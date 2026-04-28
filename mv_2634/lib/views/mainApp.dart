@@ -8,7 +8,7 @@ import '../core/utils/notificationService.dart';
 import '../features/home/views/homeScreen.dart';
 import '../features/todo/views/todoScreen.dart';
 import '../features/chatbot/views/chatBotScreen.dart';
-import '../features/notifications/views/notificationsScreen.dart';
+import '../features/mood_pet/views/cameraScreen.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
@@ -95,12 +95,16 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
       body: PageView(
         controller: _pageController,
         physics: const NeverScrollableScrollPhysics(),
-        children: const [
-          HomeScreen(),
-          TodoScreen(),
-          MediaPreviewScreen(),
-          ChatBotScreen(),
-          NotificationsScreen(),
+        children: [
+          const HomeScreen(),
+          const TodoScreen(),
+          const MediaPreviewScreen(),
+          const ChatBotScreen(),
+          CameraScreen(
+            currentIndex: _currentIndex,
+            tabIndex: 4,
+            onPermissionDenied: () => _onNavItemTapped(0),
+          ),
         ],
       ),
       bottomNavigationBar: _buildBottomNavBar(),
