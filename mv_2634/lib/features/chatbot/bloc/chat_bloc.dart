@@ -1,16 +1,15 @@
 import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
+import 'package:mv_2634/core/constant/variable_environment.dart';
 import '../data/chat_repository.dart';
 import '../models/chatMessage.dart';
 import 'chat_event.dart';
 import 'chat_state.dart';
 
 // NOTE: Set your API key here or using compile-time variables.
-final String _apiKey = dotenv.env['GEMINI_API_KEY'] ?? '';
-final String _apiUrl =
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent';
+final String _apiKey = VariableEnvironment.apiKeyGemini;
+final String _apiUrl = VariableEnvironment.baseUrlGemini;
 
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
   final ChatRepository repository;
@@ -75,8 +74,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       );
 
       await repository.insertMessage(botMsg);
-      final finalMessages = List<ChatMessage>.from(state.messages)
-        ..add(botMsg);
+      final finalMessages = List<ChatMessage>.from(state.messages)..add(botMsg);
 
       emit(state.copyWith(messages: finalMessages, isTyping: false));
     } catch (e) {

@@ -3,12 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import '../core/theme/theme.dart';
-import '../features/movies/views/movieScreen.dart';
+import '../features/media/views/media_preview_screen.dart';
 import '../core/utils/notificationService.dart';
 import '../features/home/views/homeScreen.dart';
 import '../features/todo/views/todoScreen.dart';
 import '../features/chatbot/views/chatBotScreen.dart';
-import '../features/notifications/views/notificationsScreen.dart';
+import '../features/mood_pet/views/cameraScreen.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
@@ -27,15 +27,15 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     Icons.checklist_rounded,
     Icons.movie_sharp,
     Icons.smart_toy,
-    Icons.notifications,
+    Icons.mood,
   ];
 
   static const List<String> _labels = [
     'Home',
     'Todo',
-    'Movies',
+    'Media',
     'ChatBot',
-    'Notifications',
+    'Mood Pet',
   ];
 
   @override
@@ -95,12 +95,16 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
       body: PageView(
         controller: _pageController,
         physics: const NeverScrollableScrollPhysics(),
-        children: const [
-          HomeScreen(),
-          TodoScreen(),
-          MovieScreen(),
-          ChatBotScreen(),
-          NotificationsScreen(),
+        children: [
+          const HomeScreen(),
+          const TodoScreen(),
+          const MediaPreviewScreen(),
+          const ChatBotScreen(),
+          CameraScreen(
+            currentIndex: _currentIndex,
+            tabIndex: 4,
+            onPermissionDenied: () => _onNavItemTapped(0),
+          ),
         ],
       ),
       bottomNavigationBar: _buildBottomNavBar(),

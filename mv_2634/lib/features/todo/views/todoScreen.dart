@@ -126,7 +126,7 @@ class _TodoScreenState extends State<TodoScreen> {
         left: screenWidth * 0.03,
         right: screenWidth * 0.03,
         top: screenHeight * 0.05,
-        bottom: 8,
+        bottom: 4,
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -144,7 +144,11 @@ class _TodoScreenState extends State<TodoScreen> {
           Align(
             alignment: Alignment.centerRight,
             child: PopupMenuButton<String>(
-              icon: const Icon(Icons.help_outline, color: Colors.white),
+              icon:  Icon(Icons.help_outline, color: Colors.white, size: getValueForScreenType(
+                context: context,
+                mobile: 24,
+                tablet: 36,
+              ),),
               color: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
