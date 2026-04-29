@@ -12,7 +12,11 @@ class ChatHeader extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final headerHeightFactor = 0.105;
     final headerHeight = height * headerHeightFactor;
-    final topPaddingFactor = 0.05;
+    final topPaddingFactor = getValueForScreenType<double>(
+      context: context,
+      mobile: 0.05,
+      tablet: 0.03,
+    );
     final imageSizeFactor = getValueForScreenType(
       context: context,
       mobile: 0.08,
