@@ -51,7 +51,6 @@ class _HomeScreenState extends State<HomeScreen> {
           AppTopBar(
             title: '',
             verticalPaddingFactor: 0.05,
-            
             leading: IconButton(
               onPressed: () {
                 Navigator.of(context).push(
@@ -66,7 +65,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   tablet: 40,
                 ),
                 color: AppTheme.textWhiteColor,
-              ),),
+              ),
+            ),
             leadingSlotFactor: 0,
             action: IconButton(
               onPressed: () {
@@ -86,71 +86,73 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             actionSlotFactor: 0.1,
           ),
-          SingleChildScrollView(
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: horizontalPadding,
-                    vertical: 8,
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: horizontalPadding,
+                      vertical: 8,
+                    ),
+                    child: WeekDayPicker(
+                      onDaySelected: (date) {
+                        final normalizedDate = _normalizeDay(date);
+                        setState(() {
+                          _selectedDay = normalizedDate;
+                          _selectedPetIndex = 0;
+                        });
+                        context.read<HomeBloc>().add(
+                          LoadAnimalsEvent(selectedDay: normalizedDate),
+                        );
+                      },
+                      isAcronym: false,
+                    ),
                   ),
-                  child: WeekDayPicker(
-                    onDaySelected: (date) {
-                      final normalizedDate = _normalizeDay(date);
-                      setState(() {
-                        _selectedDay = normalizedDate;
-                        _selectedPetIndex = 0;
-                      });
-                      context.read<HomeBloc>().add(
-                        LoadAnimalsEvent(selectedDay: normalizedDate),
-                      );
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                    child: SizedBox(child: Image.asset(AssetsPath.group18343)),
+                  ),
+                  BlocListener<HomeBloc, HomeState>(
+                    listener: (context, state) {
+                      // Handle side effects here if needed
                     },
-                    isAcronym: false,
+                    child: BlocBuilder<HomeBloc, HomeState>(
+                      buildWhen: (previous, current) =>
+                          previous.animals != current.animals ||
+                          previous.isLoading != current.isLoading,
+                      builder: (context, state) {
+                        if (state.isLoading) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+      
+                        final animals = state.animals;
+      
+                        return HomeBodyInformation(
+                          screenWidth: screenWidth,
+                          screenHeight: screenHeight,
+                          animals: animals,
+                          selectedPetIndex: _selectedPetIndex,
+                          onPetSelected: (index) {
+                            setState(() => _selectedPetIndex = index);
+                          },
+                          onAddPetPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    AddNewPetScreen(selectedDay: _selectedDay),
+                              ),
+                            );
+                          },
+                          formatAnimalType: animalTypeLabel,
+                          formatDobAndAge: _formatDobAndAge,
+                          selectedDay: _selectedDay,
+                        );
+                      },
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                  child: SizedBox(child: Image.asset(AssetsPath.group18343)),
-                ),
-                BlocListener<HomeBloc, HomeState>(
-                  listener: (context, state) {
-                    // Handle side effects here if needed
-                  },
-                  child: BlocBuilder<HomeBloc, HomeState>(
-                    buildWhen: (previous, current) =>
-                        previous.animals != current.animals ||
-                        previous.isLoading != current.isLoading,
-                    builder: (context, state) {
-                      if (state.isLoading) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-
-                      final animals = state.animals;
-
-                      return HomeBodyInformation(
-                        screenWidth: screenWidth,
-                        screenHeight: screenHeight,
-                        animals: animals,
-                        selectedPetIndex: _selectedPetIndex,
-                        onPetSelected: (index) {
-                          setState(() => _selectedPetIndex = index);
-                        },
-                        onAddPetPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  AddNewPetScreen(selectedDay: _selectedDay),
-                            ),
-                          );
-                        },
-                        formatAnimalType: animalTypeLabel,
-                        formatDobAndAge: _formatDobAndAge,
-                        selectedDay: _selectedDay,
-                      );
-                    },
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

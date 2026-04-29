@@ -135,6 +135,7 @@ class GeneralInformationForm extends StatelessWidget {
               textAlignVertical: TextAlignVertical.center,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
+                // signed: true
               ),
               decoration: _inputDecoration(
                 suffixText: 'Kg',

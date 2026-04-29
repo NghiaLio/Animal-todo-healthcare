@@ -55,23 +55,25 @@ class HealthStatusDetailScreen extends StatelessWidget {
             Expanded(
               child: SizedBox(
                 height: screenHeight * maxScrollableContentHeightFactor,
-                child: Column(
-                  children: [
-                    HealthHeader(
-                      screenWidth: screenWidth,
-                      onAddPetPressed: () {
-                        // Handle add pet pressed
-                      },
-                    ),
-                    HardCodeInformation(
-                      screenHeight: screenHeight,
-                      screenWidth: screenWidth,
-                    ),
-                    BottomHealth(
-                      screenWidth: screenWidth,
-                      screenHeight: screenHeight,
-                    ),
-                  ],
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      HealthHeader(
+                        screenWidth: screenWidth,
+                        onAddPetPressed: () {
+                          // Handle add pet pressed
+                        },
+                      ),
+                      HardCodeInformation(
+                        screenHeight: screenHeight,
+                        screenWidth: screenWidth,
+                      ),
+                      BottomHealth(
+                        screenWidth: screenWidth,
+                        screenHeight: screenHeight,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
