@@ -146,9 +146,8 @@ class GeneralInformationForm extends StatelessWidget {
                 if (value == null || value.trim().isEmpty) {
                   return 'Weight is required';
                 }
-                final weight = double.tryParse(
-                  value.replaceAll(RegExp(r'[^0-9\.]'), ''),
-                );
+                final normalizedWeight = _normalizeWeightInput(value);
+                final weight = double.tryParse(normalizedWeight);
                 if (weight == null || weight <= 0) {
                   return 'Enter a valid weight';
                 }
@@ -159,6 +158,10 @@ class GeneralInformationForm extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _normalizeWeightInput(String value) {
+    return value.replaceAll(',', '.').replaceAll(RegExp(r'[^0-9\.]'), '');
   }
 
   TextStyle? _inputTextStyle(BuildContext context) {

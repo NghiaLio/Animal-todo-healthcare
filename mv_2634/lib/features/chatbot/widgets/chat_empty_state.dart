@@ -56,62 +56,74 @@ class ChatEmptyState extends StatelessWidget {
       tablet: 12.0,
     );
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: containerSize,
-            height: containerSize,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withOpacity(0.12),
-              shape: BoxShape.circle,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: containerSize,
+                    height: containerSize,
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor.withOpacity(0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Image.asset(AssetsPath.poster1),
+                  ),
+                  SizedBox(height: spacing1),
+                  Text(
+                    'Hello! 👋',
+                    style:
+                        Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontSize: titleFontSize,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textBlackColor,
+                        ) ??
+                        TextStyle(
+                          fontSize: titleFontSize,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textBlackColor,
+                        ),
+                  ),
+                  SizedBox(height: spacing2),
+                  Text(
+                    'I am your AI pet care assistant.\nAsk me anything!',
+                    textAlign: TextAlign.center,
+                    style:
+                        Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontSize: subtitleFontSize,
+                          color: Colors.grey[600],
+                          height: 1.5,
+                        ) ??
+                        TextStyle(
+                          fontSize: subtitleFontSize,
+                          color: Colors.grey[600],
+                          height: 1.5,
+                        ),
+                  ),
+                  SizedBox(height: spacing3),
+                  Wrap(
+                    spacing: chipSpacing,
+                    runSpacing: chipSpacing,
+                    alignment: WrapAlignment.center,
+                    children: suggestions
+                        .map(
+                          (s) =>
+                              SuggestionChip(label: s, onTap: onSuggestionTap),
+                        )
+                        .toList(),
+                  ),
+                ],
+              ),
             ),
-            child: Image.asset(AssetsPath.poster1),
           ),
-          SizedBox(height: spacing1),
-          Text(
-            'Hello! 👋',
-            style:
-                Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontSize: titleFontSize,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textBlackColor,
-                ) ??
-                TextStyle(
-                  fontSize: titleFontSize,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textBlackColor,
-                ),
-          ),
-          SizedBox(height: spacing2),
-          Text(
-            'I am your AI pet care assistant.\nAsk me anything!',
-            textAlign: TextAlign.center,
-            style:
-                Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontSize: subtitleFontSize,
-                  color: Colors.grey[600],
-                  height: 1.5,
-                ) ??
-                TextStyle(
-                  fontSize: subtitleFontSize,
-                  color: Colors.grey[600],
-                  height: 1.5,
-                ),
-          ),
-          SizedBox(height: spacing3),
-          Wrap(
-            spacing: chipSpacing,
-            runSpacing: chipSpacing,
-            alignment: WrapAlignment.center,
-            children: suggestions
-                .map((s) => SuggestionChip(label: s, onTap: onSuggestionTap))
-                .toList(),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

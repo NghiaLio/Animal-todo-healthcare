@@ -470,10 +470,7 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
       dateOfBirth:
           _parseInputDate(_dateOfBirthController.text) ?? DateTime.now(),
       weight:
-          double.tryParse(
-            _weightController.text.replaceAll(RegExp(r'[^0-9\. ]'), ''),
-          ) ??
-          0,
+          double.tryParse(_normalizeWeightInput(_weightController.text)) ?? 0,
       allergies: _allergyController.text.trim().isEmpty
           ? 'None'
           : _allergyController.text.trim(),
@@ -498,5 +495,9 @@ class _AddNewPetScreenState extends State<AddNewPetScreen> {
     final month = dateTime.month.toString().padLeft(2, '0');
     final year = (dateTime.year % 100).toString().padLeft(2, '0');
     return '$day/$month/$year';
+  }
+
+  String _normalizeWeightInput(String value) {
+    return value.replaceAll(',', '.').replaceAll(RegExp(r'[^0-9\.]'), '');
   }
 }

@@ -101,11 +101,18 @@ class _ChatBotViewState extends State<_ChatBotView> {
                       ? _buildEmptyState()
                       : _buildChatList(state),
                 ),
-                ChatInputBar(
-                  controller: _inputController,
-                  suggestions: _suggestions,
-                  showSuggestions: state.messages.isNotEmpty,
-                  onSend: _sendMessage,
+                AnimatedPadding(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewInsets.bottom,
+                  ),
+                  child: ChatInputBar(
+                    controller: _inputController,
+                    suggestions: _suggestions,
+                    showSuggestions: state.messages.isNotEmpty,
+                    onSend: _sendMessage,
+                  ),
                 ),
               ],
             ),
@@ -151,7 +158,7 @@ class _ChatBotViewState extends State<_ChatBotView> {
           final messageIndex = state.messages.length - index;
           return ChatBubble(message: state.messages[messageIndex]);
         }
-        
+
         final messageIndex = state.messages.length - 1 - index;
         return ChatBubble(message: state.messages[messageIndex]);
       },
