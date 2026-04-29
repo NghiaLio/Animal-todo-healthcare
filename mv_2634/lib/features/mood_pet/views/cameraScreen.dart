@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:camera/camera.dart';
@@ -36,12 +37,12 @@ class _CameraScreenState extends State<CameraScreen>
   final String _apiKey = VariableEnvironment.apiKeyGemini;
   final String _apiUrl = VariableEnvironment.baseUrlGemini;
   bool _hasCameraAccess = false;
-  bool _frontCamera = false;
   List<CameraDescription> _cameras = [];
   CameraController? _controller;
   bool _isInitializing = false;
   bool _isCapturing = false;
   String? _cameraError;
+  Uint8List? _capturedBytes;
 
   @override
   void initState() {
@@ -123,7 +124,7 @@ class _CameraScreenState extends State<CameraScreen>
       if (_cameras.isEmpty) {
         throw CameraException('no_camera', 'No camera available');
       }
-      await _initializeCamera(_frontCamera);
+      await _initializeCamera(false);
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -198,6 +199,9 @@ class _CameraScreenState extends State<CameraScreen>
     try {
       final file = await controller.takePicture();
       final bytes = await File(file.path).readAsBytes();
+      if (mounted) {
+        setState(() => _capturedBytes = bytes);
+      }
       final imageBase64 = base64Encode(bytes);
       await File(file.path).delete();
       final moodResponse = await _callGeminiMoodApi(imageBase64);
@@ -219,6 +223,7 @@ class _CameraScreenState extends State<CameraScreen>
       }
     } finally {
       if (mounted) {
+        setState(() => _capturedBytes = null);
         setState(() => _isCapturing = false);
       }
     }
@@ -238,6 +243,9 @@ class _CameraScreenState extends State<CameraScreen>
 
     try {
       final bytes = await pickedFile.readAsBytes();
+      if (mounted) {
+        setState(() => _capturedBytes = bytes);
+      }
       final imageBase64 = base64Encode(bytes);
       final moodResponse = await _callGeminiMoodApi(imageBase64);
       if (!mounted || moodResponse == null) return;
@@ -258,6 +266,7 @@ class _CameraScreenState extends State<CameraScreen>
       }
     } finally {
       if (mounted) {
+        setState(() => _capturedBytes = null);
         setState(() => _isCapturing = false);
       }
     }
@@ -343,13 +352,6 @@ class _CameraScreenState extends State<CameraScreen>
     CustomSnackbar.show(context: context, message: message, isSuccess: false);
   }
 
-  void _onFlipCamera() {
-    if (!_hasCameraAccess || _isInitializing || _isCapturing) return;
-    HapticFeedback.selectionClick();
-    setState(() => _frontCamera = !_frontCamera);
-    _initializeCamera(_frontCamera);
-  }
-
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -390,11 +392,7 @@ class _CameraScreenState extends State<CameraScreen>
       mobile: 24.0,
       tablet: 34.0,
     );
-    final overlayInset = getValueForScreenType(
-      context: context,
-      mobile: 16.0,
-      tablet: 22.0,
-    );
+
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -404,20 +402,19 @@ class _CameraScreenState extends State<CameraScreen>
             vertical: verticalPadding,
           ),
           child: CameraPetFrame(
-            frontCamera: _frontCamera,
+            frontCamera: false,
             child: _buildCameraContent(),
           ),
-        ),
-        Positioned(
-          top: overlayInset,
-          right: overlayInset + 8,
-          child: CameraFlipMiniButton(onTap: _onFlipCamera),
         ),
       ],
     );
   }
 
   Widget _buildCameraContent() {
+    if (_capturedBytes != null) {
+      return Image.memory(_capturedBytes!, fit: BoxFit.cover);
+    }
+
     if (_cameraError != null) {
       return Container(
         color: Colors.black.withOpacity(0.2),
