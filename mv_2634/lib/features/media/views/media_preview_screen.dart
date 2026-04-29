@@ -151,7 +151,7 @@ class _MediaViewState extends State<_MediaView>
           _isMoodMedia
               ? Align(
                   alignment: Alignment.centerLeft,
-                  child: CustomBackButton(size: getValueForScreenType(context: context, mobile: 36,tablet: 52)),
+                  child: CustomBackButton(size: 32),
                 )
               : const SizedBox.shrink(),
           DropdownButtonHideUnderline(
@@ -159,11 +159,7 @@ class _MediaViewState extends State<_MediaView>
               value: _selectedType,
               isDense: true,
               alignment: Alignment.center,
-              icon:  Icon(Icons.arrow_drop_down, color: Colors.white, size: getValueForScreenType(
-                context: context,
-                mobile: 24,
-                tablet: 36,
-              ),),
+              icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
               dropdownColor: AppTheme.primaryColor,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: AppTheme.textWhiteColor,

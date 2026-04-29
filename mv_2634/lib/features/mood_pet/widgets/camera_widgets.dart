@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import '../../../core/theme/theme.dart';
 import 'camera_tokens.dart';
 
 class CameraPetFrame extends StatelessWidget {
@@ -194,7 +193,7 @@ class _CameraMiniActionButton extends StatelessWidget {
     final size = getValueForScreenType(
       context: context,
       mobile: 60.0,
-      tablet: 80.0,
+      tablet: 100.0,
     );
     final iconSize = getValueForScreenType(
       context: context,
@@ -225,14 +224,14 @@ class _CameraMiniActionButton extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                AppTheme.primaryColor,
-                AppTheme.primaryColor.withOpacity(0.25),
+                Colors.black.withOpacity(0.55),
+                Colors.black.withOpacity(0.25),
               ],
             ),
             border: Border.all(color: CameraTokens.white15),
             boxShadow: [
               BoxShadow(
-                color: AppTheme.primaryColor.withOpacity(0.25),
+                color: Colors.black.withOpacity(0.25),
                 blurRadius: blurRadius,
                 offset: const Offset(0, 4),
               ),
