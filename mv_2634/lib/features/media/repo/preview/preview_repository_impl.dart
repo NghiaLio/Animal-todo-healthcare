@@ -14,11 +14,14 @@ class MovieRepoImpl implements MovieRepo {
   MovieRepoImpl({http.Client? client}) : client = client ?? http.Client();
 
   @override
-  Future<List<Movie>?> loadMovies(int page, String type) async {
+  Future<List<Movie>?> loadMovies(int page, String type, {int? genreId}) async {
     final endpoint = type == 'Animal Movie' ? 'movie' : 'tv';
+    final genreQuery = (genreId != null && genreId > 0)
+        ? '&with_genres=$genreId'
+        : '';
     final res = await client.get(
       Uri.parse(
-        '$baseUrl/discover/$endpoint?api_key=$apiKey&with_keywords=208152&language=en-US&page=$page',
+        '$baseUrl/discover/$endpoint?api_key=$apiKey&with_keywords=208152&language=en-US&page=$page$genreQuery',
       ),
     );
 

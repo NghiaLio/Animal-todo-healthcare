@@ -6,8 +6,14 @@ import 'preview_state.dart';
 
 class MoviesBloc extends Bloc<MoviesEvent, MoviesState> {
   final MovieRepo movieRepo;
+  final int? moodMovieGenreId;
+  final int? moodTvGenreId;
 
-  MoviesBloc({required this.movieRepo}) : super(MoviesInitial()) {
+  MoviesBloc({
+    required this.movieRepo,
+    this.moodMovieGenreId,
+    this.moodTvGenreId,
+  }) : super(MoviesInitial()) {
     on<MoviesInitEvent>(_onInit);
     on<MoviesLoadMoreEvent>(_onLoadMore);
     on<MoviesSearchEvent>(_onSearch);
@@ -33,12 +39,14 @@ class MoviesBloc extends Bloc<MoviesEvent, MoviesState> {
     var movies = _cache.values.toList();
 
     if (_filter.minRating != null) {
-      movies =
-          movies.where((m) => m.voteAverage >= _filter.minRating!).toList();
+      movies = movies
+          .where((m) => m.voteAverage >= _filter.minRating!)
+          .toList();
     }
     if (_filter.maxRating != null) {
-      movies =
-          movies.where((m) => m.voteAverage <= _filter.maxRating!).toList();
+      movies = movies
+          .where((m) => m.voteAverage <= _filter.maxRating!)
+          .toList();
     }
     if (_filter.minYear != null) {
       movies = movies.where((m) {
@@ -61,16 +69,22 @@ class MoviesBloc extends Bloc<MoviesEvent, MoviesState> {
     return int.tryParse(releaseDate.substring(0, 4));
   }
 
+  int? _getMoodGenreId() {
+    if (moodMovieGenreId == null && moodTvGenreId == null) {
+      return null;
+    }
+    return _movieType == 'Animal Movie' ? moodMovieGenreId : moodTvGenreId;
+  }
+
   MoviesLoaded _buildLoaded({
     bool isLoadingMore = false,
     bool hasReachedMax = false,
-  }) =>
-      MoviesLoaded(
-        movies: _applyAll(),
-        activeFilter: _filter,
-        isLoadingMore: isLoadingMore,
-        hasReachedMax: hasReachedMax,
-      );
+  }) => MoviesLoaded(
+    movies: _applyAll(),
+    activeFilter: _filter,
+    isLoadingMore: isLoadingMore,
+    hasReachedMax: hasReachedMax,
+  );
 
   // ── Handlers ────────────────────────────────────────────────────────────────
 
@@ -81,14 +95,18 @@ class MoviesBloc extends Bloc<MoviesEvent, MoviesState> {
   }
 
   Future<void> _onLoadMore(
-      MoviesLoadMoreEvent event, Emitter<MoviesState> emit) async {
+    MoviesLoadMoreEvent event,
+    Emitter<MoviesState> emit,
+  ) async {
     if (_isLoading) return;
     if (state is MoviesLoaded && (state as MoviesLoaded).hasReachedMax) return;
     await _fetchPage(emit, isFirstPage: false);
   }
 
   Future<void> _onSearch(
-      MoviesSearchEvent event, Emitter<MoviesState> emit) async {
+    MoviesSearchEvent event,
+    Emitter<MoviesState> emit,
+  ) async {
     if (event.query == _keyword) return;
     _keyword = event.query;
     _page = 1;
@@ -98,7 +116,9 @@ class MoviesBloc extends Bloc<MoviesEvent, MoviesState> {
   }
 
   Future<void> _onClearSearch(
-      MoviesClearSearchEvent event, Emitter<MoviesState> emit) async {
+    MoviesClearSearchEvent event,
+    Emitter<MoviesState> emit,
+  ) async {
     _keyword = '';
     _page = 1;
     _cache.clear();
@@ -107,7 +127,9 @@ class MoviesBloc extends Bloc<MoviesEvent, MoviesState> {
   }
 
   Future<void> _onRetry(
-      MoviesRetryEvent event, Emitter<MoviesState> emit) async {
+    MoviesRetryEvent event,
+    Emitter<MoviesState> emit,
+  ) async {
     if (_isLoading) return;
     _page = 1;
     _cache.clear();
@@ -116,22 +138,25 @@ class MoviesBloc extends Bloc<MoviesEvent, MoviesState> {
   }
 
   void _onUpdateFilter(
-      MoviesUpdateFilterEvent event, Emitter<MoviesState> emit) {
+    MoviesUpdateFilterEvent event,
+    Emitter<MoviesState> emit,
+  ) {
     if (_filter == event.newFilter) return;
     _filter = event.newFilter;
     if (_cache.isEmpty) return;
     emit(_buildLoaded());
   }
 
-  void _onClearFilter(
-      MoviesClearFilterEvent event, Emitter<MoviesState> emit) {
+  void _onClearFilter(MoviesClearFilterEvent event, Emitter<MoviesState> emit) {
     _filter = const FilterMovie();
     if (_cache.isEmpty) return;
     emit(_buildLoaded());
   }
 
   Future<void> _onChangeType(
-      MoviesChangeTypeEvent event, Emitter<MoviesState> emit) async {
+    MoviesChangeTypeEvent event,
+    Emitter<MoviesState> emit,
+  ) async {
     if (_movieType == event.movieType) return;
     _movieType = event.movieType;
     _page = 1;
@@ -142,8 +167,10 @@ class MoviesBloc extends Bloc<MoviesEvent, MoviesState> {
 
   // ── Private ──────────────────────────────────────────────────────────────────
 
-  Future<void> _fetchPage(Emitter<MoviesState> emit,
-      {required bool isFirstPage}) async {
+  Future<void> _fetchPage(
+    Emitter<MoviesState> emit, {
+    required bool isFirstPage,
+  }) async {
     final requestId = ++_requestSequence;
     _isLoading = true;
 
@@ -152,8 +179,9 @@ class MoviesBloc extends Bloc<MoviesEvent, MoviesState> {
     }
 
     try {
+      final genreId = _getMoodGenreId();
       final results = _keyword.isEmpty
-          ? await movieRepo.loadMovies(_page, _movieType)
+          ? await movieRepo.loadMovies(_page, _movieType, genreId: genreId)
           : await movieRepo.searchMovie(_keyword, _page, _movieType);
 
       if (requestId != _requestSequence) return;
